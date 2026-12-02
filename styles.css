@@ -1523,48 +1523,16 @@ textarea:focus-visible {
 .decor-showcase__paper {
   position: relative;
   display: grid;
-  padding: clamp(9px, 2.8vw, 16px);
   place-items: center;
   transform: rotate(var(--showcase-rotation, 0deg));
   filter: drop-shadow(0 17px 20px rgba(34, 10, 13, 0.28));
 }
 
-.decor-showcase__paper::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  content: "";
-  border-radius: 4px;
-  background: #f7edda;
-  clip-path: polygon(
-    4% 3%,
-    20% 0,
-    38% 3%,
-    56% 1%,
-    76% 4%,
-    96% 1%,
-    100% 18%,
-    97% 38%,
-    100% 57%,
-    97% 78%,
-    99% 96%,
-    78% 99%,
-    57% 96%,
-    38% 100%,
-    19% 97%,
-    2% 99%,
-    0 78%,
-    3% 57%,
-    0 36%,
-    3% 17%
-  );
-}
-
 .decor-showcase__paper img {
   display: block;
   width: auto;
-  max-width: min(55vw, 250px);
-  max-height: 49dvh;
+  max-width: min(78vw, 390px);
+  max-height: 68dvh;
   object-fit: contain;
 }
 
@@ -1586,8 +1554,8 @@ textarea:focus-visible {
   position: relative;
   z-index: 1;
   width: auto;
-  max-width: min(76vw, 340px);
-  max-height: 63dvh;
+  max-width: min(82vw, 410px);
+  max-height: 70dvh;
   object-fit: contain;
   filter:
     drop-shadow(0 0 18px rgba(255, 222, 145, 0.2))

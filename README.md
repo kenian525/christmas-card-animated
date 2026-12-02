@@ -68,8 +68,10 @@ node serve.js
 ## 素材与音乐
 
 - `assets/backgrounds/christmas-pattern.webp`：动画展示和最终预览使用的无文字圣诞纹样背景。
+- `assets/backgrounds/tree-finale-cutout.webp`：带轮廓纸边的圣诞树终场素材。
 - `assets/backgrounds/tree-card.webp`：编辑区和图片导出使用的贺卡背景，约 68KB。
 - `assets/elements/`：11 个 WebP 透明装饰，合计约 200KB；带 `-thumb` 后缀的是列表缩略图。
+- `assets/elements/cutouts/`：与装饰透明轮廓一致的奶油白纸边版本，仅用于单件动画展示。
 - `assets/fonts/LianshengLingguangti-2.2.14-Variable.woff2`：莲生灵光体 2.2.14 可变字体，采用 Arphic Public License，可用于个人和商业项目。字体介绍来源：[猫啃网](https://www.maoken.com/freefonts/31627.html)。
 - `assets/fonts/liansheng-subset.css` 与 `assets/fonts/liansheng-subsets/`：裁切到 650 字重并按 Unicode 区间拆分的网页字体。
 - `assets/fonts/Liansheng-licenses/`：莲生灵光体随附的完整授权与上游声明。

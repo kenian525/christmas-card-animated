@@ -1336,7 +1336,7 @@
       const paper = document.createElement("div");
       paper.className = "decor-showcase__paper";
       const image = document.createElement("img");
-      image.src = asset.src;
+      image.src = `./assets/elements/cutouts/${asset.id}.webp`;
       image.alt = asset.name;
       image.draggable = false;
       paper.append(image);
