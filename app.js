@@ -1313,9 +1313,16 @@
   }
 
   function renderDecorShowcase() {
-    const assets = state.elements
-      .map((item) => ASSET_BY_ID.get(item.assetId))
-      .filter(Boolean);
+    const seenAssetIds = new Set();
+    const assets = [];
+    for (const item of state.elements) {
+      const asset = ASSET_BY_ID.get(item.assetId);
+      if (!asset || seenAssetIds.has(asset.id)) {
+        continue;
+      }
+      seenAssetIds.add(asset.id);
+      assets.push(asset);
+    }
     const fragment = document.createDocumentFragment();
     const count = assets.length;
     const step = Math.max(
