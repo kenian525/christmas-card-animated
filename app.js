@@ -149,6 +149,7 @@
   let openEffectsTimer = 0;
   let revealTimer = 0;
   let decorationTimer = 0;
+  let placementTimer = 0;
   let showcaseHideTimer = 0;
   let previewPressTimer = 0;
   let previewPressStart = null;
@@ -527,7 +528,13 @@
     }
 
     const placedLayer = card.querySelector(".placed-layer");
-    for (const elementState of state.elements) {
+    const placementStep = interactive
+      ? 0
+      : Math.max(
+          140,
+          Math.min(4500 / Math.max(state.elements.length - 1, 1), 520),
+        );
+    for (const [index, elementState] of state.elements.entries()) {
       const asset = ASSET_BY_ID.get(elementState.assetId);
       if (!asset) {
         continue;
@@ -548,6 +555,11 @@
       item.style.top = `${elementState.y}%`;
       item.style.width = `${elementState.size}%`;
       item.style.transform = `translate(-50%, -50%) rotate(${elementState.rotation}deg)`;
+      item.style.setProperty("--item-rotation", `${elementState.rotation}deg`);
+      item.style.setProperty(
+        "--placement-delay",
+        `${Math.round(index * placementStep)}ms`,
+      );
       item.style.setProperty(
         "--counter-rotation",
         `${-elementState.rotation}deg`,
@@ -1351,16 +1363,38 @@
     };
   }
 
-  function finishDecorShowcase() {
+  function finishTreePlacement() {
+    previewCardElement?.classList.remove("is-tree-entering");
+    previewCardElement?.classList.add("is-tree-revealed", "is-celebrating");
+    elements.previewCaption.textContent = "长按贺卡，保存或分享";
+  }
+
+  function beginTreeReveal() {
     elements.previewScreen.classList.remove("is-showcasing");
     elements.decorShowcase.classList.remove("is-visible");
     window.clearTimeout(showcaseHideTimer);
     showcaseHideTimer = window.setTimeout(() => {
       elements.decorShowcase.hidden = true;
-    }, 300);
+    }, 550);
 
-    previewCardElement?.classList.add("is-tree-revealed", "is-celebrating");
-    elements.previewCaption.textContent = "长按贺卡，保存或分享";
+    previewCardElement?.classList.add("is-tree-entering");
+    const placementStep = Math.max(
+      140,
+      Math.min(4500 / Math.max(state.elements.length - 1, 1), 520),
+    );
+    const placementDuration =
+      state.elements.length > 0
+        ? (state.elements.length - 1) * placementStep + 980
+        : 0;
+    window.clearTimeout(placementTimer);
+    placementTimer = window.setTimeout(() => {
+      previewCardElement?.classList.add("is-placing-decorations");
+      window.clearTimeout(openEffectsTimer);
+      openEffectsTimer = window.setTimeout(
+        finishTreePlacement,
+        placementDuration + 220,
+      );
+    }, 650);
   }
 
   function startDecorShowcase() {
@@ -1370,14 +1404,10 @@
 
     const { count, totalDuration } = renderDecorShowcase();
     if (count === 0) {
-      finishDecorShowcase();
+      beginTreeReveal();
       return;
     }
 
-    elements.decorShowcase.style.setProperty(
-      "--tree-finale-delay",
-      `${totalDuration + 80}ms`,
-    );
     elements.previewScreen.classList.add("is-showcasing");
     elements.decorShowcase.hidden = false;
     window.requestAnimationFrame(() => {
@@ -1385,8 +1415,8 @@
     });
     window.clearTimeout(openEffectsTimer);
     openEffectsTimer = window.setTimeout(
-      finishDecorShowcase,
-      totalDuration + 2950,
+      beginTreeReveal,
+      totalDuration + 520,
     );
   }
 
@@ -1434,6 +1464,7 @@
     window.clearTimeout(openEffectsTimer);
     window.clearTimeout(revealTimer);
     window.clearTimeout(decorationTimer);
+    window.clearTimeout(placementTimer);
     elements.previewScreen.classList.remove("is-open", "is-revealing");
     elements.previewScreen.hidden = true;
     elements.previewScreen.removeAttribute("aria-modal");
@@ -1447,7 +1478,8 @@
     if (
       elements.previewScreen.hidden ||
       elements.previewScreen.classList.contains("is-revealing") ||
-      elements.previewScreen.classList.contains("is-showcasing")
+      elements.previewScreen.classList.contains("is-showcasing") ||
+      previewCardElement?.classList.contains("is-tree-entering")
     ) {
       return;
     }
