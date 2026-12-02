@@ -1322,6 +1322,7 @@
     );
     const duration = Math.max(300, Math.min(1200, Math.round(step * 1.25)));
 
+    const showcaseRotations = [-18, 14, -12, 17, -16];
     assets.forEach((asset, index) => {
       const item = document.createElement("div");
       item.className = "decor-showcase__item";
@@ -1329,14 +1330,17 @@
       item.style.setProperty("--showcase-duration", `${duration}ms`);
       item.style.setProperty(
         "--showcase-rotation",
-        `${index % 2 === 0 ? -5 : 5}deg`,
+        `${showcaseRotations[index % showcaseRotations.length]}deg`,
       );
 
+      const paper = document.createElement("div");
+      paper.className = "decor-showcase__paper";
       const image = document.createElement("img");
       image.src = asset.src;
       image.alt = asset.name;
       image.draggable = false;
-      item.append(image);
+      paper.append(image);
+      item.append(paper);
       fragment.append(item);
     });
 
