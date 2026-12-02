@@ -1,0 +1,1866 @@
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "christmas-card-studio:v1";
+  const CARD_BACKGROUND = "./assets/backgrounds/tree-card.webp";
+  const BACKGROUND_MUSIC_SRC = "./assets/audio/uplifting-christmas.mp3";
+  const TEXT_ID = "card-text";
+
+  const THEMES = [
+    {
+      id: "ivory",
+      name: "暖纸晨光",
+      description: "奶油纸色，温暖安静",
+    },
+    {
+      id: "sage",
+      name: "松林暮色",
+      description: "低饱和绿色，清冷温柔",
+    },
+    {
+      id: "berry",
+      name: "莓果夜色",
+      description: "暗红与深绿，更有圣诞夜感",
+    },
+  ];
+
+  const ASSETS = [
+    {
+      id: "gift-flat",
+      name: "红盒黄丝带",
+      src: "./assets/elements/gift-flat.webp",
+      pose: { x: 24, y: 67, size: 19, rotation: -5 },
+    },
+    {
+      id: "gift-cube",
+      name: "方形红礼盒",
+      src: "./assets/elements/gift-cube.webp",
+      pose: { x: 79, y: 58, size: 16, rotation: 6 },
+    },
+    {
+      id: "gift-blue-bow",
+      name: "蓝结大礼盒",
+      src: "./assets/elements/gift-blue-bow.webp",
+      pose: { x: 80, y: 69, size: 18, rotation: 3 },
+    },
+    {
+      id: "gift-frosted",
+      name: "冰霜圆礼盒",
+      src: "./assets/elements/gift-frosted.webp",
+      pose: { x: 21, y: 57, size: 16, rotation: -4 },
+    },
+    {
+      id: "tree-truck",
+      name: "运树小卡车",
+      src: "./assets/elements/tree-truck.webp",
+      pose: { x: 78, y: 51, size: 20, rotation: 2 },
+    },
+    {
+      id: "gift-stack",
+      name: "礼物叠叠乐",
+      src: "./assets/elements/gift-stack.webp",
+      pose: { x: 21, y: 70, size: 18, rotation: -6 },
+    },
+    {
+      id: "santa",
+      name: "圣诞老人",
+      src: "./assets/elements/santa.webp",
+      pose: { x: 17, y: 37, size: 14, rotation: -4 },
+    },
+    {
+      id: "elf",
+      name: "圣诞小精灵",
+      src: "./assets/elements/elf.webp",
+      pose: { x: 82, y: 36, size: 10, rotation: 4 },
+    },
+    {
+      id: "star",
+      name: "金色挂星",
+      src: "./assets/elements/star.webp",
+      pose: { x: 80, y: 25, size: 10, rotation: 8 },
+    },
+    {
+      id: "candy-cane",
+      name: "红白糖果棒",
+      src: "./assets/elements/candy-cane.webp",
+      pose: { x: 14, y: 48, size: 8, rotation: -9 },
+    },
+    {
+      id: "cocoa-mug",
+      name: "热可可杯",
+      src: "./assets/elements/cocoa-mug.webp",
+      pose: { x: 83, y: 46, size: 12, rotation: 5 },
+    },
+  ];
+
+  const ASSET_BY_ID = new Map(ASSETS.map((asset) => [asset.id, asset]));
+  const MAX_DECORATION_INSTANCES = 36;
+  const GLINTS = [
+    { x: 49, y: 10, delay: -0.4 },
+    { x: 38, y: 20, delay: -1.6 },
+    { x: 62, y: 24, delay: -0.8 },
+    { x: 28, y: 35, delay: -2.1 },
+    { x: 70, y: 38, delay: -1.2 },
+    { x: 22, y: 53, delay: -0.2 },
+    { x: 78, y: 51, delay: -2.5 },
+    { x: 34, y: 58, delay: -1.8 },
+    { x: 64, y: 66, delay: -0.6 },
+    { x: 45, y: 73, delay: -2.2 },
+    { x: 23, y: 71, delay: -1.1 },
+    { x: 77, y: 73, delay: -1.9 },
+  ];
+
+  const elements = {
+    editorCardMount: document.querySelector("#editorCardMount"),
+    previewCardMount: document.querySelector("#previewCardMount"),
+    themeGrid: document.querySelector("#themeGrid"),
+    decorGrid: document.querySelector("#decorGrid"),
+    textForm: document.querySelector("#textForm"),
+    cardTextInput: document.querySelector("#cardTextInput"),
+    cardTextCount: document.querySelector("#cardTextCount"),
+    textAlignButtons: document.querySelectorAll(".text-align-button"),
+    textColorButtons: document.querySelectorAll(".text-color-button"),
+    editorDrawer: document.querySelector(".editor-drawer"),
+    saveStatus: document.querySelector("#saveStatus"),
+    resetButton: document.querySelector("#resetButton"),
+    clearDecorButton: document.querySelector("#clearDecorButton"),
+    openPreviewButton: document.querySelector("#openPreviewButton"),
+    previewScreen: document.querySelector("#previewScreen"),
+    previewCardStage: document.querySelector("#previewCardStage"),
+    closePreviewButton: document.querySelector("#closePreviewButton"),
+    previewCaption: document.querySelector("#previewCaption"),
+    previewMusicButton: document.querySelector("#previewMusicButton"),
+    snowLayer: document.querySelector("#snowLayer"),
+    previewActionSheet: document.querySelector("#previewActionSheet"),
+    previewActionBackdrop: document.querySelector("#previewActionBackdrop"),
+    saveCardButton: document.querySelector("#saveCardButton"),
+    shareCardButton: document.querySelector("#shareCardButton"),
+    toast: document.querySelector("#toast"),
+  };
+
+  const imageCache = new Map();
+  let editorCardElement = null;
+  let previewCardElement = null;
+  let selectedId = null;
+  let toastTimer = 0;
+  let saveTimer = 0;
+  let openEffectsTimer = 0;
+  let revealTimer = 0;
+  let decorationTimer = 0;
+  let previewPressTimer = 0;
+  let previewPressStart = null;
+  let lastPreviewFocus = null;
+  let dragState = null;
+  let decorationSequence = 0;
+  let controlClickSuppression = 0;
+
+  function createDefaultState() {
+    return {
+      version: 7,
+      theme: "ivory",
+      elements: [
+        {
+          instanceId: "starter-santa",
+          assetId: "santa",
+          x: 17,
+          y: 37,
+          size: 14,
+          rotation: -4,
+        },
+        {
+          instanceId: "starter-gift-blue",
+          assetId: "gift-blue-bow",
+          x: 82,
+          y: 63,
+          size: 16,
+          rotation: 4,
+        },
+        {
+          instanceId: "starter-gift-stack",
+          assetId: "gift-stack",
+          x: 20,
+          y: 68,
+          size: 16,
+          rotation: -7,
+        },
+        {
+          instanceId: "starter-star",
+          assetId: "star",
+          x: 80,
+          y: 27,
+          size: 9,
+          rotation: 8,
+        },
+      ],
+      text: {
+        content: "诞诞的\n就会顺顺的",
+        x: 42,
+        y: 20,
+        size: 7,
+        rotation: 0,
+        align: "left",
+        color: "berry",
+      },
+    };
+  }
+
+  function cloneDefaultState() {
+    return JSON.parse(JSON.stringify(createDefaultState()));
+  }
+
+  function createDecorationInstanceId(assetId) {
+    decorationSequence += 1;
+    return `${assetId}-${Date.now().toString(36)}-${decorationSequence}`;
+  }
+
+  function clamp(value, minimum, maximum) {
+    return Math.min(maximum, Math.max(minimum, value));
+  }
+
+  function finiteNumber(value, fallback) {
+    return Number.isFinite(Number(value)) ? Number(value) : fallback;
+  }
+
+  function sanitizeText(value, maxLength) {
+    return String(value ?? "")
+      .slice(0, maxLength)
+      .replace(/\r\n/g, "\n");
+  }
+
+  function sanitizeState(raw) {
+    const defaults = createDefaultState();
+    if (!raw || typeof raw !== "object") {
+      return defaults;
+    }
+
+    const theme = THEMES.some((item) => item.id === raw.theme)
+      ? raw.theme
+      : defaults.theme;
+    const rawElements = Array.isArray(raw.elements) ? raw.elements : [];
+    const seenInstanceIds = new Set();
+    const normalizedElements = [];
+    rawElements.forEach((item, index) => {
+      if (
+        normalizedElements.length >= MAX_DECORATION_INSTANCES ||
+        !item ||
+        typeof item !== "object"
+      ) {
+        return;
+      }
+      const assetId = item.assetId ?? item.id;
+      const asset = ASSET_BY_ID.get(assetId);
+      if (!asset) {
+        return;
+      }
+      let instanceId = String(
+        item.instanceId ?? `${assetId}-legacy-${index + 1}`,
+      );
+      while (seenInstanceIds.has(instanceId)) {
+        instanceId = `${instanceId}-copy`;
+      }
+      seenInstanceIds.add(instanceId);
+      normalizedElements.push({
+        instanceId,
+        assetId,
+        x: clamp(finiteNumber(item.x, asset.pose.x), 0, 100),
+        y: clamp(finiteNumber(item.y, asset.pose.y), 0, 100),
+        size: clamp(finiteNumber(item.size, asset.pose.size), 6, 32),
+        rotation: clamp(
+          finiteNumber(item.rotation, asset.pose.rotation),
+          -180,
+          180,
+        ),
+      });
+    });
+
+    const text = raw.text && typeof raw.text === "object" ? raw.text : {};
+    const legacyLines = [
+      sanitizeText(text.message, 120).trim(),
+      text.signature
+        ? `—— ${sanitizeText(text.signature, 24).replace(/^From\s*/i, "")}`
+        : "",
+    ].filter(Boolean);
+    let content =
+      typeof raw.text === "string"
+        ? sanitizeText(raw.text, 80)
+        : sanitizeText(
+            text.content ??
+              (legacyLines.length
+                ? legacyLines.join("\n")
+                : defaults.text.content),
+            80,
+          );
+    const previousDefaultContents = new Set([
+      "愿这个冬天，所有期待都如期而至。\n—— 一个惦记你的人",
+      "愿这个冬天，所有期待都如期而至，所有想念都有回应。\n—— 一个惦记你的人",
+      "诞诞的 就会顺顺的",
+    ]);
+    const useNewDefaultLayout = previousDefaultContents.has(content);
+    if (useNewDefaultLayout) {
+      content = defaults.text.content;
+    }
+    return {
+      version: 7,
+      theme,
+      elements: normalizedElements,
+      text: {
+        content,
+        x: useNewDefaultLayout
+          ? defaults.text.x
+          : clamp(finiteNumber(text.x, defaults.text.x), 0, 100),
+        y: useNewDefaultLayout
+          ? defaults.text.y
+          : clamp(finiteNumber(text.y, defaults.text.y), 0, 100),
+        size: useNewDefaultLayout
+          ? defaults.text.size
+          : clamp(finiteNumber(text.size, defaults.text.size), 4.5, 11),
+        rotation: useNewDefaultLayout
+          ? defaults.text.rotation
+          : clamp(
+              finiteNumber(text.rotation, defaults.text.rotation),
+              -180,
+              180,
+            ),
+        align: useNewDefaultLayout
+          ? defaults.text.align
+          : text.align === "left"
+            ? "left"
+            : "center",
+        color: ["berry", "forest", "gold"].includes(text.color)
+          ? text.color
+          : "berry",
+      },
+    };
+  }
+
+  function encodeConfig(config) {
+    const bytes = new TextEncoder().encode(JSON.stringify(config));
+    let binary = "";
+    const chunkSize = 0x8000;
+    for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function decodeConfig(value) {
+    const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function loadInitialState() {
+    const params = new URLSearchParams(window.location.search);
+    const sharedValue = params.get("card");
+    if (sharedValue) {
+      try {
+        return {
+          state: sanitizeState(decodeConfig(sharedValue)),
+          fromSharedLink: true,
+          invalidSharedLink: false,
+        };
+      } catch {
+        return {
+          state: cloneDefaultState(),
+          fromSharedLink: true,
+          invalidSharedLink: true,
+        };
+      }
+    }
+
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        return {
+          state: sanitizeState(JSON.parse(stored)),
+          fromSharedLink: false,
+          invalidSharedLink: false,
+        };
+      }
+    } catch {
+      // Local storage can be unavailable in private browsing.
+    }
+
+    return {
+      state: cloneDefaultState(),
+      fromSharedLink: false,
+      invalidSharedLink: false,
+    };
+  }
+
+  const initial = loadInitialState();
+  let state = initial.state;
+
+  class BackgroundMusicPlayer {
+    constructor(source, onStateChange, onError) {
+      this.audio = new Audio();
+      this.audio.src = source;
+      this.audio.loop = true;
+      this.audio.preload = "none";
+      this.audio.volume = 0;
+      this.playing = false;
+      this.fadeTimer = 0;
+      this.onStateChange = onStateChange;
+      this.onError = onError;
+    }
+
+    fadeTo(targetVolume, duration = 700) {
+      window.clearInterval(this.fadeTimer);
+      const startVolume = this.audio.volume;
+      const startedAt = performance.now();
+      this.fadeTimer = window.setInterval(() => {
+        const progress = Math.min(1, (performance.now() - startedAt) / duration);
+        this.audio.volume = startVolume + (targetVolume - startVolume) * progress;
+        if (progress >= 1) {
+          window.clearInterval(this.fadeTimer);
+        }
+      }, 30);
+    }
+
+    async play() {
+      try {
+        if (this.audio.readyState > 0) {
+          this.audio.currentTime = 0;
+        }
+        this.audio.volume = 0;
+        await this.audio.play();
+        this.playing = true;
+        this.fadeTo(0.48);
+        this.onStateChange?.(true);
+        return true;
+      } catch {
+        this.playing = false;
+        this.onStateChange?.(false);
+        this.onError?.();
+        return false;
+      }
+    }
+
+    pause() {
+      if (!this.playing) {
+        return;
+      }
+      this.playing = false;
+      window.clearInterval(this.fadeTimer);
+      this.audio.pause();
+      this.onStateChange?.(false);
+    }
+
+    stop() {
+      this.playing = false;
+      window.clearInterval(this.fadeTimer);
+      this.audio.pause();
+      if (this.audio.readyState > 0) {
+        this.audio.currentTime = 0;
+      }
+      this.audio.volume = 0;
+      this.onStateChange?.(false);
+    }
+
+    async toggle() {
+      if (this.playing) {
+        this.pause();
+        return false;
+      }
+      return this.play();
+    }
+  }
+
+  const musicBox = new BackgroundMusicPlayer(
+    BACKGROUND_MUSIC_SRC,
+    updateMusicUi,
+    () => showToast("背景音乐加载失败，请稍后重试"),
+  );
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    elements.toast.textContent = message;
+    elements.toast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => {
+      elements.toast.classList.remove("is-visible");
+    }, 2200);
+  }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      elements.saveStatus.textContent = "已自动保存";
+    } catch {
+      elements.saveStatus.textContent = "仅本次有效";
+    }
+  }
+
+  function scheduleSave() {
+    elements.saveStatus.textContent = "正在保存";
+    window.clearTimeout(saveTimer);
+    saveTimer = window.setTimeout(saveState, 260);
+  }
+
+  function createCard(interactive) {
+    const card = document.createElement("article");
+    card.className = `christmas-card${interactive ? " is-interactive" : ""}`;
+    card.dataset.theme = state.theme;
+    card.setAttribute("aria-label", "用户制作的圣诞贺卡");
+
+    card.innerHTML = `
+      <img class="card-background" src="${CARD_BACKGROUND}" alt="" draggable="false" decoding="async" fetchpriority="high" />
+      <div class="card-tint" aria-hidden="true"></div>
+      <div class="card-paper-grain" aria-hidden="true"></div>
+      <div class="tree-glints" aria-hidden="true"></div>
+      <div class="placed-layer"></div>
+      <div class="card-text-layer"></div>
+    `;
+
+    const glintLayer = card.querySelector(".tree-glints");
+    for (const glint of GLINTS) {
+      const sparkle = document.createElement("span");
+      sparkle.className = "tree-glint";
+      sparkle.style.left = `${glint.x}%`;
+      sparkle.style.top = `${glint.y}%`;
+      sparkle.style.setProperty("--delay", `${glint.delay}s`);
+      glintLayer.append(sparkle);
+    }
+
+    const placedLayer = card.querySelector(".placed-layer");
+    const animationStep = interactive
+      ? 0
+      : Math.min(210, 2500 / Math.max(state.elements.length, 1));
+    for (const [index, elementState] of state.elements.entries()) {
+      const asset = ASSET_BY_ID.get(elementState.assetId);
+      if (!asset) {
+        continue;
+      }
+
+      const item = document.createElement("div");
+      if (interactive) {
+        item.tabIndex = 0;
+        item.setAttribute("role", "button");
+      } else {
+        item.setAttribute("role", "img");
+      }
+      item.className = "placed-item";
+      item.dataset.id = elementState.instanceId;
+      item.dataset.assetId = elementState.assetId;
+      item.setAttribute("aria-label", asset.name);
+      item.style.left = `${elementState.x}%`;
+      item.style.top = `${elementState.y}%`;
+      item.style.width = `${elementState.size}%`;
+      item.style.transform = `translate(-50%, -50%) rotate(${elementState.rotation}deg)`;
+      item.style.setProperty("--item-rotation", `${elementState.rotation}deg`);
+      item.style.setProperty(
+        "--decor-delay",
+        `${Math.round(index * animationStep)}ms`,
+      );
+      item.style.setProperty(
+        "--counter-rotation",
+        `${-elementState.rotation}deg`,
+      );
+
+      const image = document.createElement("img");
+      image.src = asset.src;
+      image.alt = interactive ? "" : asset.name;
+      image.draggable = false;
+      item.append(image);
+      if (interactive) {
+        appendItemControls(item, elementState.instanceId);
+      }
+      placedLayer.append(item);
+
+      if (interactive) {
+        item.addEventListener("pointerdown", (event) =>
+          startDragging(event, item, elementState.instanceId),
+        );
+        item.addEventListener("click", () =>
+          selectElement(elementState.instanceId),
+        );
+        item.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectElement(elementState.instanceId);
+          }
+        });
+        bindItemControlEvents(item, elementState.instanceId);
+      }
+    }
+
+    const textLayer = card.querySelector(".card-text-layer");
+    const textBlock = document.createElement("div");
+    textBlock.className = "card-text-block";
+    textBlock.dataset.id = TEXT_ID;
+    textBlock.dataset.color = state.text.color;
+    textBlock.setAttribute("aria-label", "贺卡文字");
+    textBlock.style.left = `${state.text.x}%`;
+    textBlock.style.top = `${state.text.y}%`;
+    textBlock.style.fontSize = `${state.text.size}cqw`;
+    textBlock.style.textAlign = state.text.align;
+    textBlock.style.transform = `translate(-50%, -50%) rotate(${state.text.rotation}deg)`;
+    textBlock.style.setProperty("--text-rotation", `${state.text.rotation}deg`);
+    textBlock.style.setProperty(
+      "--counter-rotation",
+      `${-state.text.rotation}deg`,
+    );
+    if (interactive) {
+      textBlock.tabIndex = 0;
+      textBlock.setAttribute("role", "button");
+      textBlock.setAttribute("aria-pressed", "false");
+    } else {
+      textBlock.setAttribute("role", "group");
+    }
+    const textContent = document.createElement("span");
+    textContent.className = "card-text-content";
+    textContent.textContent = state.text.content.trim();
+    textBlock.append(textContent);
+    if (interactive) {
+      appendItemControls(textBlock, TEXT_ID);
+    }
+    textLayer.append(textBlock);
+
+    if (interactive) {
+      textBlock.addEventListener("pointerdown", (event) =>
+        startDragging(event, textBlock, TEXT_ID),
+      );
+      textBlock.addEventListener("click", () => selectElement(TEXT_ID));
+      textBlock.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          selectElement(TEXT_ID);
+        }
+      });
+      bindItemControlEvents(textBlock, TEXT_ID);
+    }
+
+    updateCardText(card);
+
+    if (!interactive) {
+      card.classList.add("is-animation-ready");
+      card.style.setProperty(
+        "--text-reveal-delay",
+        `${Math.round(
+          Math.min(2500, state.elements.length * animationStep) + 360,
+        )}ms`,
+      );
+    }
+
+    if (interactive) {
+      card.addEventListener("pointerdown", (event) => {
+        if (
+          !event.target.closest(".placed-item") &&
+          !event.target.closest(".card-text-block")
+        ) {
+          selectElement(null);
+        }
+      });
+    }
+
+    return card;
+  }
+
+  function updateCardText(card) {
+    if (!card) {
+      return;
+    }
+    const textBlock = card.querySelector(".card-text-block");
+    if (!textBlock) {
+      return;
+    }
+    const content = card.querySelector(".card-text-content");
+    content.textContent = state.text.content.trim();
+    textBlock.dataset.color = state.text.color;
+    textBlock.style.left = `${state.text.x}%`;
+    textBlock.style.top = `${state.text.y}%`;
+    textBlock.style.fontSize = `${state.text.size}cqw`;
+    textBlock.style.textAlign = state.text.align;
+    textBlock.style.transform = `translate(-50%, -50%) rotate(${state.text.rotation}deg)`;
+    textBlock.style.setProperty(
+      "--counter-rotation",
+      `${-state.text.rotation}deg`,
+    );
+    textBlock.hidden = !state.text.content.trim();
+  }
+
+  function renderEditorCard() {
+    editorCardElement = createCard(true);
+    elements.editorCardMount.replaceChildren(editorCardElement);
+    refreshSelectionUi();
+  }
+
+  function renderPreviewCard() {
+    previewCardElement = createCard(false);
+    elements.previewCardMount.replaceChildren(previewCardElement);
+  }
+
+  function createItemControl(kind, targetId) {
+    const isText = targetId === TEXT_ID;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `item-control item-control--${kind}`;
+    button.dataset.control = kind;
+    button.dataset.targetId = targetId;
+
+    if (kind === "delete") {
+      button.setAttribute(
+        "aria-label",
+        isText ? "删除贺卡文字" : "删除这个装饰",
+      );
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';
+    } else if (kind === "rotate") {
+      button.setAttribute(
+        "aria-label",
+        isText ? "拖动旋转文字" : "拖动旋转这个装饰",
+      );
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9a8 8 0 1 1-.2 6M4 9V4m0 5h5"/></svg>';
+    } else {
+      button.setAttribute(
+        "aria-label",
+        isText ? "拖动缩放文字" : "拖动缩放这个装饰",
+      );
+      button.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7"/></svg>';
+    }
+
+    return button;
+  }
+
+  function appendItemControls(container, targetId) {
+    const controls = document.createElement("div");
+    controls.className = "item-controls";
+    controls.setAttribute("role", "group");
+    controls.setAttribute(
+      "aria-label",
+      targetId === TEXT_ID ? "文字调整" : "装饰调整",
+    );
+    controls.addEventListener("pointerdown", (event) =>
+      event.stopPropagation(),
+    );
+    controls.append(
+      createItemControl("delete", targetId),
+      createItemControl("rotate", targetId),
+      createItemControl("scale", targetId),
+    );
+    container.append(controls);
+  }
+
+  function bindItemControlEvents(container, targetId) {
+    for (const control of container.querySelectorAll(".item-control")) {
+      const kind = control.dataset.control;
+      control.addEventListener("pointerdown", (event) => {
+        event.stopPropagation();
+        if (kind === "delete") {
+          return;
+        }
+        startHandleTransform(event, container, targetId, kind);
+      });
+      control.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (performance.now() < controlClickSuppression) {
+          return;
+        }
+        selectElement(targetId);
+        if (kind === "delete") {
+          adjustSelected("delete");
+        } else if (kind === "rotate") {
+          adjustSelected("rotate-right");
+        } else {
+          adjustSelected("scale-up");
+        }
+      });
+    }
+  }
+
+  function applyItemTransform(item, targetId) {
+    const target =
+      targetId === TEXT_ID
+        ? state.text
+        : state.elements.find((element) => element.instanceId === targetId);
+    if (!target) {
+      return;
+    }
+    if (targetId === TEXT_ID) {
+      item.style.fontSize = `${target.size}cqw`;
+    } else {
+      item.style.width = `${target.size}%`;
+    }
+    item.style.transform = `translate(-50%, -50%) rotate(${target.rotation}deg)`;
+    item.style.setProperty("--counter-rotation", `${-target.rotation}deg`);
+  }
+
+  function startHandleTransform(event, item, targetId, kind) {
+    if (event.button !== undefined && event.button !== 0) {
+      return;
+    }
+    const target =
+      targetId === TEXT_ID
+        ? state.text
+        : state.elements.find((element) => element.instanceId === targetId);
+    if (!target) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    selectElement(targetId);
+
+    const rect = item.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const startAngle = Math.atan2(event.clientY - centerY, event.clientX - centerX);
+    const startDistance = Math.max(
+      10,
+      Math.hypot(event.clientX - centerX, event.clientY - centerY),
+    );
+    const startRotation = target.rotation;
+    const startSize = target.size;
+    let previousAngle = startAngle;
+    let accumulatedRotation = 0;
+    let moved = false;
+
+    const onMove = (moveEvent) => {
+      if (moveEvent.pointerId !== event.pointerId) {
+        return;
+      }
+      moveEvent.preventDefault();
+      if (kind === "rotate") {
+        const currentAngle = Math.atan2(
+          moveEvent.clientY - centerY,
+          moveEvent.clientX - centerX,
+        );
+        let step = currentAngle - previousAngle;
+        if (step > Math.PI) step -= Math.PI * 2;
+        if (step < -Math.PI) step += Math.PI * 2;
+        previousAngle = currentAngle;
+        accumulatedRotation += step;
+        if (Math.abs(accumulatedRotation) > 0.015) {
+          moved = true;
+        }
+        target.rotation = startRotation + (accumulatedRotation * 180) / Math.PI;
+      } else {
+        const currentDistance = Math.max(
+          10,
+          Math.hypot(moveEvent.clientX - centerX, moveEvent.clientY - centerY),
+        );
+        const ratio = currentDistance / startDistance;
+        if (Math.abs(ratio - 1) > 0.025) {
+          moved = true;
+        }
+        const minSize = targetId === TEXT_ID ? 4.5 : 6;
+        const maxSize = targetId === TEXT_ID ? 11 : 32;
+        target.size = clamp(startSize * ratio, minSize, maxSize);
+      }
+      applyItemTransform(item, targetId);
+    };
+
+    const onEnd = (endEvent) => {
+      if (endEvent.pointerId !== event.pointerId) {
+        return;
+      }
+      item.removeEventListener("pointermove", onMove);
+      item.removeEventListener("pointerup", onEnd);
+      item.removeEventListener("pointercancel", onEnd);
+      if (item.hasPointerCapture?.(endEvent.pointerId)) {
+        item.releasePointerCapture(endEvent.pointerId);
+      }
+      if (moved) {
+        controlClickSuppression = performance.now() + 260;
+        scheduleSave();
+      }
+    };
+
+    item.setPointerCapture?.(event.pointerId);
+    item.addEventListener("pointermove", onMove);
+    item.addEventListener("pointerup", onEnd);
+    item.addEventListener("pointercancel", onEnd);
+  }
+
+  function renderThemeGrid() {
+    const fragment = document.createDocumentFragment();
+    for (const theme of THEMES) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `theme-option${state.theme === theme.id ? " is-selected" : ""}`;
+      button.dataset.theme = theme.id;
+      button.setAttribute("aria-pressed", String(state.theme === theme.id));
+      button.setAttribute("aria-label", `使用${theme.name}背景`);
+      button.innerHTML = `
+        <span class="theme-thumb">
+          <img src="${CARD_BACKGROUND}" alt="" draggable="false" decoding="async" fetchpriority="low" />
+          <i class="theme-check" aria-hidden="true">✓</i>
+        </span>
+        <strong>${theme.name}</strong>
+      `;
+      button.addEventListener("click", () => {
+        state.theme = theme.id;
+        for (const card of [editorCardElement, previewCardElement]) {
+          if (card) {
+            card.dataset.theme = theme.id;
+          }
+        }
+        renderThemeGrid();
+        scheduleSave();
+      });
+      fragment.append(button);
+    }
+    elements.themeGrid.replaceChildren(fragment);
+  }
+
+  function renderDecorGrid() {
+    const currentScroll = elements.decorGrid.scrollLeft;
+    const usedCounts = new Map();
+    for (const item of state.elements) {
+      usedCounts.set(item.assetId, (usedCounts.get(item.assetId) || 0) + 1);
+    }
+    const selectedAssetId = state.elements.find(
+      (item) => item.instanceId === selectedId,
+    )?.assetId;
+    const fragment = document.createDocumentFragment();
+
+    for (const asset of ASSETS) {
+      const usedCount = usedCounts.get(asset.id) || 0;
+      const isUsed = usedCount > 0;
+      const thumbnailSrc = asset.src.replace(/\.webp$/, "-thumb.webp");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = [
+        "decor-option",
+        isUsed ? "is-used" : "",
+        selectedAssetId === asset.id ? "is-selected" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      button.dataset.assetId = asset.id;
+      button.setAttribute(
+        "aria-label",
+        `添加${asset.name}${isUsed ? `，已有 ${usedCount} 个` : ""}`,
+      );
+      button.innerHTML = `
+        <span class="decor-option__art">
+          <img src="${thumbnailSrc}" alt="" draggable="false" loading="lazy" decoding="async" fetchpriority="low" />
+        </span>
+        <span class="decor-option__name">${asset.name}</span>
+        <i class="decor-option__state" aria-hidden="true">${isUsed ? usedCount : ""}</i>
+      `;
+      button.addEventListener("click", () => {
+        toggleAsset(asset);
+      });
+      fragment.append(button);
+    }
+
+    elements.decorGrid.replaceChildren(fragment);
+    elements.decorGrid.scrollLeft = currentScroll;
+  }
+
+  function toggleAsset(asset) {
+    if (state.elements.length >= MAX_DECORATION_INSTANCES) {
+      showToast("装饰数量已达上限，请先删除一些再添加");
+      return;
+    }
+
+    const sameAssetCount = state.elements.filter(
+      (item) => item.assetId === asset.id,
+    ).length;
+    const offsets = [
+      [0, 0],
+      [5, -4],
+      [-5, -4],
+      [5, 4],
+      [-5, 4],
+      [0, -7],
+      [0, 7],
+    ];
+    const [offsetX, offsetY] = offsets[sameAssetCount % offsets.length];
+    const instance = {
+      instanceId: createDecorationInstanceId(asset.id),
+      assetId: asset.id,
+      x: clamp(asset.pose.x + offsetX, 0, 100),
+      y: clamp(asset.pose.y + offsetY, 0, 100),
+      size: asset.pose.size,
+      rotation: asset.pose.rotation,
+    };
+    state.elements.push(instance);
+    selectedId = instance.instanceId;
+    renderEditorCard();
+    renderDecorGrid();
+    scheduleSave();
+    showToast(`已添加「${asset.name}」，再次点按可继续添加`);
+  }
+
+  function selectElement(id) {
+    if (
+      id &&
+      id !== TEXT_ID &&
+      !state.elements.some((item) => item.instanceId === id)
+    ) {
+      id = null;
+    }
+    if (id === TEXT_ID && !state.text.content.trim()) {
+      id = null;
+    }
+    selectedId = id;
+    refreshSelectionUi();
+  }
+
+  function refreshSelectionUi() {
+    if (!editorCardElement) {
+      return;
+    }
+    const itemElements = editorCardElement.querySelectorAll(
+      ".placed-item, .card-text-block",
+    );
+    for (const item of itemElements) {
+      const isSelected = item.dataset.id === selectedId;
+      item.classList.toggle("is-selected", isSelected);
+      item.setAttribute("aria-pressed", String(isSelected));
+      const target =
+        item.dataset.id === TEXT_ID
+          ? state.text
+          : state.elements.find(
+              (element) => element.instanceId === item.dataset.id,
+            );
+      item.classList.toggle(
+        "controls-below",
+        Boolean(target && target.y < 16),
+      );
+      item.classList.toggle(
+        "controls-align-right",
+        Boolean(target && target.x > 64),
+      );
+      item.classList.toggle(
+        "controls-align-left",
+        Boolean(target && target.x < 36),
+      );
+    }
+    const selectedAssetId = state.elements.find(
+      (item) => item.instanceId === selectedId,
+    )?.assetId;
+    for (const option of elements.decorGrid.querySelectorAll(".decor-option")) {
+      option.classList.toggle(
+        "is-selected",
+        option.dataset.assetId === selectedAssetId,
+      );
+    }
+  }
+
+  function startDragging(event, item, id) {
+    if (event.button !== undefined && event.button !== 0) {
+      return;
+    }
+    if (event.target.closest(".item-control")) {
+      return;
+    }
+    const isText = id === TEXT_ID;
+    const itemState = isText
+      ? state.text
+      : state.elements.find((element) => element.instanceId === id);
+    if (!itemState || !editorCardElement) {
+      return;
+    }
+
+    event.preventDefault();
+    selectElement(id);
+    const cardRect = editorCardElement.getBoundingClientRect();
+    dragState = {
+      pointerId: event.pointerId,
+      item,
+      itemState,
+      cardRect,
+      startClientX: event.clientX,
+      startClientY: event.clientY,
+      startX: itemState.x,
+      startY: itemState.y,
+      isText,
+      moved: false,
+      frameId: 0,
+      onMove: null,
+      onEnd: null,
+    };
+
+    const paintDragPosition = () => {
+      if (!dragState) {
+        return;
+      }
+      dragState.item.style.left = `${dragState.itemState.x}%`;
+      dragState.item.style.top = `${dragState.itemState.y}%`;
+    };
+
+    const scheduleDragPaint = () => {
+      if (!dragState || dragState.frameId) {
+        return;
+      }
+      dragState.frameId = window.requestAnimationFrame(() => {
+        if (!dragState) {
+          return;
+        }
+        dragState.frameId = 0;
+        paintDragPosition();
+      });
+    };
+
+    dragState.onMove = (moveEvent) => {
+      if (!dragState || moveEvent.pointerId !== dragState.pointerId) {
+        return;
+      }
+      const deltaX =
+        ((moveEvent.clientX - dragState.startClientX) / dragState.cardRect.width) *
+        100;
+      const deltaY =
+        ((moveEvent.clientY - dragState.startClientY) / dragState.cardRect.height) *
+        100;
+      if (Math.abs(deltaX) + Math.abs(deltaY) > 0.4) {
+        dragState.moved = true;
+      }
+      dragState.itemState.x = clamp(dragState.startX + deltaX, 0, 100);
+      dragState.itemState.y = clamp(dragState.startY + deltaY, 0, 100);
+      scheduleDragPaint();
+      dragState.item.classList.toggle(
+        "controls-below",
+        dragState.itemState.y < 16,
+      );
+      dragState.item.classList.toggle(
+        "controls-align-right",
+        dragState.itemState.x > 64,
+      );
+      dragState.item.classList.toggle(
+        "controls-align-left",
+        dragState.itemState.x < 36,
+      );
+    };
+
+    dragState.onEnd = (endEvent) => {
+      if (!dragState || endEvent.pointerId !== dragState.pointerId) {
+        return;
+      }
+      if (dragState.frameId) {
+        window.cancelAnimationFrame(dragState.frameId);
+        dragState.frameId = 0;
+      }
+      paintDragPosition();
+      item.removeEventListener("pointermove", dragState.onMove);
+      item.removeEventListener("pointerup", dragState.onEnd);
+      item.removeEventListener("pointercancel", dragState.onEnd);
+      item.classList.remove("is-dragging");
+      if (item.hasPointerCapture?.(endEvent.pointerId)) {
+        item.releasePointerCapture(endEvent.pointerId);
+      }
+      if (dragState.moved) {
+        scheduleSave();
+      }
+      dragState = null;
+    };
+
+    item.classList.add("is-dragging");
+    item.setPointerCapture?.(event.pointerId);
+    item.addEventListener("pointermove", dragState.onMove);
+    item.addEventListener("pointerup", dragState.onEnd);
+    item.addEventListener("pointercancel", dragState.onEnd);
+  }
+
+  function adjustSelected(action) {
+    const selectedIsText = selectedId === TEXT_ID;
+    const selected = selectedIsText
+      ? state.text
+      : state.elements.find((item) => item.instanceId === selectedId);
+    if (!selected) {
+      return;
+    }
+
+    if (action === "scale-down") {
+      selected.size = selectedIsText
+        ? clamp(selected.size - 0.6, 4.5, 11)
+        : clamp(selected.size - 2, 6, 32);
+    } else if (action === "scale-up") {
+      selected.size = selectedIsText
+        ? clamp(selected.size + 0.6, 4.5, 11)
+        : clamp(selected.size + 2, 6, 32);
+    } else if (action === "rotate-left") {
+      selected.rotation -= selectedIsText ? 8 : 12;
+    } else if (action === "rotate-right") {
+      selected.rotation += selectedIsText ? 8 : 12;
+    } else if (action === "delete") {
+      if (selectedIsText) {
+        state.text.content = "";
+        syncForm();
+      } else {
+        state.elements = state.elements.filter(
+          (item) => item.instanceId !== selectedId,
+        );
+      }
+      selectedId = null;
+    }
+
+    renderEditorCard();
+    renderDecorGrid();
+    scheduleSave();
+  }
+
+  function syncForm() {
+    elements.cardTextInput.value = state.text.content;
+    elements.cardTextInput.style.fontFamily =
+      '"Segoe Script", "Bradley Hand", "Liansheng Lingguangti", cursive';
+    elements.cardTextInput.style.fontWeight = "650";
+    elements.cardTextInput.style.fontVariationSettings = '"wght" 650';
+    updateCounters();
+    syncTextStyleControls();
+  }
+
+  function updateCounters() {
+    elements.cardTextCount.textContent = `${elements.cardTextInput.value.length} / 80`;
+  }
+
+  function syncTextStyleControls() {
+    for (const button of elements.textAlignButtons) {
+      const selected = button.dataset.align === state.text.align;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+    for (const button of elements.textColorButtons) {
+      const selected = button.dataset.color === state.text.color;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    }
+  }
+
+  function setTextAlign(align) {
+    if (align !== "center" && align !== "left") {
+      return;
+    }
+    state.text.align = align;
+    updateCardText(editorCardElement);
+    if (previewCardElement) {
+      updateCardText(previewCardElement);
+    }
+    syncTextStyleControls();
+    scheduleSave();
+  }
+
+  function setTextColor(color) {
+    if (!["berry", "forest", "gold"].includes(color)) {
+      return;
+    }
+    state.text.color = color;
+    updateCardText(editorCardElement);
+    if (previewCardElement) {
+      updateCardText(previewCardElement);
+    }
+    syncTextStyleControls();
+    scheduleSave();
+  }
+
+  function handleTextInput() {
+    state.text.content = sanitizeText(elements.cardTextInput.value, 80);
+    updateCounters();
+    updateCardText(editorCardElement);
+    if (previewCardElement) {
+      updateCardText(previewCardElement);
+    }
+    if (state.text.content.trim()) {
+      selectedId = TEXT_ID;
+      refreshSelectionUi();
+    } else {
+      selectedId = null;
+      refreshSelectionUi();
+    }
+    scheduleSave();
+  }
+
+  function setActiveTab(tabName) {
+    const tabs = document.querySelectorAll(".editor-tab");
+    const panels = document.querySelectorAll(".editor-panel");
+    elements.editorDrawer.dataset.activePanel = tabName;
+    for (const tab of tabs) {
+      const active = tab.dataset.tab === tabName;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+    }
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.panel !== tabName;
+    }
+    if (tabName !== "decor") {
+      selectElement(null);
+    }
+  }
+
+  function resetCard() {
+    const accepted = window.confirm("要清空当前内容并重新制作吗？");
+    if (!accepted) {
+      return;
+    }
+    state = cloneDefaultState();
+    selectedId = null;
+    syncForm();
+    renderThemeGrid();
+    renderDecorGrid();
+    renderEditorCard();
+    saveState();
+    showToast("已恢复为默认圣诞贺卡");
+  }
+
+  function clearDecorations() {
+    if (state.elements.length === 0) {
+      showToast("当前还没有添加装饰");
+      return;
+    }
+    state.elements = [];
+    selectedId = null;
+    renderEditorCard();
+    renderDecorGrid();
+    scheduleSave();
+    showToast("已移除全部装饰");
+  }
+
+  function openPreview() {
+    lastPreviewFocus = document.activeElement;
+    hidePreviewActions();
+    renderPreviewCard();
+    elements.previewScreen.hidden = false;
+    elements.previewScreen.classList.remove("is-open", "is-revealing");
+    void elements.previewScreen.offsetWidth;
+    elements.previewScreen.classList.add("is-open", "is-revealing");
+    elements.previewScreen.setAttribute("role", "dialog");
+    elements.previewScreen.setAttribute("aria-modal", "true");
+    document.querySelector("#editorApp").inert = true;
+    document.body.classList.add("preview-is-open");
+    elements.previewCaption.textContent = "";
+    createSnow();
+    musicBox.play();
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const sequenceDuration = Math.min(
+      2500,
+      state.elements.length *
+        Math.min(210, 2500 / Math.max(state.elements.length, 1)),
+    );
+
+    window.clearTimeout(decorationTimer);
+    if (reducedMotion) {
+      previewCardElement?.classList.add("is-decor-playing", "is-celebrating");
+      elements.previewScreen.classList.remove("is-revealing");
+      elements.previewCaption.textContent = "长按贺卡，保存或分享";
+    } else {
+      decorationTimer = window.setTimeout(() => {
+        previewCardElement?.classList.add("is-decor-playing");
+      }, 2250);
+    }
+
+    window.clearTimeout(openEffectsTimer);
+    openEffectsTimer = window.setTimeout(() => {
+      previewCardElement?.classList.add("is-celebrating");
+      elements.previewCaption.textContent = "长按贺卡，保存或分享";
+    }, reducedMotion ? 0 : 2250 + sequenceDuration + 650);
+    window.clearTimeout(revealTimer);
+    revealTimer = window.setTimeout(() => {
+      elements.previewScreen.classList.remove("is-revealing");
+    }, reducedMotion ? 0 : 3600);
+    window.setTimeout(() => elements.closePreviewButton.focus(), 30);
+  }
+
+  function closePreview() {
+    hidePreviewActions();
+    musicBox.stop();
+    window.clearTimeout(openEffectsTimer);
+    window.clearTimeout(revealTimer);
+    window.clearTimeout(decorationTimer);
+    elements.previewScreen.classList.remove("is-open", "is-revealing");
+    elements.previewScreen.hidden = true;
+    elements.previewScreen.removeAttribute("aria-modal");
+    document.querySelector("#editorApp").inert = false;
+    document.body.classList.remove("preview-is-open");
+    previewCardElement = null;
+    lastPreviewFocus?.focus?.();
+  }
+
+  function showPreviewActions() {
+    if (
+      elements.previewScreen.hidden ||
+      elements.previewScreen.classList.contains("is-revealing")
+    ) {
+      return;
+    }
+    elements.previewActionSheet.hidden = false;
+    elements.previewActionBackdrop.hidden = false;
+    window.requestAnimationFrame(() => {
+      elements.previewActionSheet.classList.add("is-visible");
+      elements.previewActionBackdrop.classList.add("is-visible");
+    });
+    navigator.vibrate?.(12);
+  }
+
+  function hidePreviewActions() {
+    window.clearTimeout(previewPressTimer);
+    previewPressTimer = 0;
+    previewPressStart = null;
+    elements.previewActionSheet.classList.remove("is-visible");
+    elements.previewActionBackdrop.classList.remove("is-visible");
+    elements.previewActionSheet.hidden = true;
+    elements.previewActionBackdrop.hidden = true;
+  }
+
+  function cancelPreviewLongPress(event) {
+    if (
+      event &&
+      previewPressStart &&
+      event.pointerId !== previewPressStart.pointerId
+    ) {
+      return;
+    }
+    window.clearTimeout(previewPressTimer);
+    previewPressTimer = 0;
+    previewPressStart = null;
+  }
+
+  function startPreviewLongPress(event) {
+    if (
+      elements.previewScreen.hidden ||
+      event.isPrimary === false ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+    cancelPreviewLongPress();
+    previewPressStart = {
+      pointerId: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+    };
+    previewPressTimer = window.setTimeout(showPreviewActions, 520);
+  }
+
+  function trackPreviewLongPress(event) {
+    if (
+      !previewPressStart ||
+      event.pointerId !== previewPressStart.pointerId
+    ) {
+      return;
+    }
+    if (
+      Math.hypot(
+        event.clientX - previewPressStart.x,
+        event.clientY - previewPressStart.y,
+      ) > 9
+    ) {
+      cancelPreviewLongPress(event);
+    }
+  }
+
+  function createSnow() {
+    if (elements.snowLayer.childElementCount > 0) {
+      return;
+    }
+
+    const fragment = document.createDocumentFragment();
+    const flakeCount =
+      window.matchMedia("(max-width: 700px), (pointer: coarse)").matches ? 16 : 24;
+    for (let index = 0; index < flakeCount; index += 1) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.style.setProperty("--x", `${Math.random() * 98}%`);
+      flake.style.setProperty("--size", `${Math.random() * 3.2 + 1.6}px`);
+      flake.style.setProperty("--duration", `${Math.random() * 8 + 8}s`);
+      flake.style.setProperty("--delay", `${Math.random() * -14}s`);
+      flake.style.setProperty("--opacity", `${Math.random() * 0.42 + 0.36}`);
+      flake.style.setProperty("--drift", `${Math.random() * 80 - 40}px`);
+      fragment.append(flake);
+    }
+    elements.snowLayer.replaceChildren(fragment);
+  }
+
+  function updateMusicUi(isPlaying = musicBox.playing) {
+    if (!elements.previewMusicButton) {
+      return;
+    }
+    elements.previewMusicButton.classList.toggle("is-playing", isPlaying);
+    elements.previewMusicButton.setAttribute("aria-pressed", String(isPlaying));
+    elements.previewMusicButton.setAttribute(
+      "aria-label",
+      isPlaying ? "暂停音乐" : "播放音乐",
+    );
+  }
+
+  async function togglePreviewMusic() {
+    if (elements.previewScreen.hidden) {
+      return;
+    }
+    await musicBox.toggle();
+  }
+
+  function buildShareUrl() {
+    const url = new URL(window.location.href);
+    url.search = "";
+    url.hash = "";
+    url.searchParams.set("mode", "preview");
+    url.searchParams.set("card", encodeConfig(state));
+    return url.toString();
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    textarea.style.pointerEvents = "none";
+    document.body.append(textarea);
+    textarea.select();
+    const copied = document.execCommand("copy");
+    textarea.remove();
+    if (!copied) {
+      throw new Error("Copy failed");
+    }
+  }
+
+  async function shareCard() {
+    const shareUrl = buildShareUrl();
+    const shareData = {
+      title: "一份写给你的圣诞心意",
+      text: state.text.content.trim() || "Merry Christmas",
+      url: shareUrl,
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    try {
+      await copyText(shareUrl);
+      showToast(
+        window.location.protocol === "file:"
+          ? "链接已复制；部署上线后对方才能直接打开"
+          : "分享链接已复制",
+      );
+    } catch {
+      window.prompt("复制下面的贺卡链接：", shareUrl);
+    }
+  }
+
+  function loadImage(source) {
+    if (imageCache.has(source)) {
+      return imageCache.get(source);
+    }
+    const promise = new Promise((resolve, reject) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.onload = () => resolve(image);
+      image.onerror = () => reject(new Error(`Unable to load ${source}`));
+      image.src = source;
+    });
+    imageCache.set(source, promise);
+    return promise;
+  }
+
+  function wrapText(context, text, maxWidth) {
+    const characters = Array.from(text);
+    const lines = [];
+    let currentLine = "";
+    for (const character of characters) {
+      if (character === "\n") {
+        lines.push(currentLine);
+        currentLine = "";
+        continue;
+      }
+      const candidate = currentLine + character;
+      if (currentLine && context.measureText(candidate).width > maxWidth) {
+        lines.push(currentLine);
+        currentLine = character;
+      } else {
+        currentLine = candidate;
+      }
+    }
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+    return lines.length > 0 ? lines : [""];
+  }
+
+  async function createCardImage() {
+    if (window.location.protocol === "file:") {
+      throw new Error("file-protocol-export");
+    }
+
+    await document.fonts.ready;
+    await document.fonts.load(
+      '650 40px "Liansheng Lingguangti"',
+      state.text.content,
+    );
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 1200;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("Canvas is unavailable");
+    }
+
+    const [background, ...assetImages] = await Promise.all([
+      loadImage(CARD_BACKGROUND),
+      ...state.elements.map((item) =>
+        loadImage(ASSET_BY_ID.get(item.assetId).src),
+      ),
+    ]);
+
+    context.drawImage(background, 0, 0, 900, 1200);
+
+    if (state.theme === "sage") {
+      context.save();
+      context.globalCompositeOperation = "multiply";
+      context.fillStyle = "rgba(53, 105, 80, 0.17)";
+      context.fillRect(0, 0, 900, 1200);
+      context.restore();
+    } else if (state.theme === "berry") {
+      context.save();
+      context.globalCompositeOperation = "multiply";
+      context.fillStyle = "rgba(68, 27, 40, 0.36)";
+      context.fillRect(0, 0, 900, 1200);
+      context.fillStyle = "rgba(100, 31, 34, 0.14)";
+      context.fillRect(0, 0, 900, 1200);
+      context.restore();
+    }
+
+    state.elements.forEach((item, index) => {
+      const image = assetImages[index];
+      const asset = ASSET_BY_ID.get(item.assetId);
+      if (!image || !asset) {
+        return;
+      }
+      const width = (item.size / 100) * 900;
+      const height = width * (image.naturalHeight / image.naturalWidth);
+      const centerX = (item.x / 100) * 900;
+      const centerY = (item.y / 100) * 1200;
+      context.save();
+      context.translate(centerX, centerY);
+      context.rotate((item.rotation * Math.PI) / 180);
+      context.shadowColor = "rgba(24, 44, 35, 0.17)";
+      context.shadowBlur = 8;
+      context.shadowOffsetY = 5;
+      context.drawImage(image, -width / 2, -height / 2, width, height);
+      context.restore();
+    });
+
+    const cardText = state.text.content.trim();
+    if (cardText) {
+      const fontSize = (state.text.size / 100) * 900;
+      const blockWidth = 900 * 0.72;
+      const textColors = {
+        berry: "#791f29",
+        forest: "#1f5942",
+        gold: "#ad711b",
+      };
+      context.save();
+      context.translate(
+        (state.text.x / 100) * 900,
+        (state.text.y / 100) * 1200,
+      );
+      context.rotate((state.text.rotation * Math.PI) / 180);
+      context.textAlign = state.text.align === "left" ? "left" : "center";
+      context.textBaseline = "middle";
+      context.fillStyle = textColors[state.text.color] || textColors.berry;
+      context.font = `650 ${fontSize}px "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Liansheng Lingguangti", "YouYuan", cursive`;
+      context.shadowColor = "rgba(255, 248, 232, 0.68)";
+      context.shadowBlur = 8;
+      context.shadowOffsetX = 0;
+      context.shadowOffsetY = 1;
+      context.lineJoin = "round";
+
+      const textLines = wrapText(context, cardText, blockWidth);
+      const lineHeight = fontSize * 1.5;
+      const firstLineY = -((textLines.length - 1) * lineHeight) / 2;
+      const lineX = state.text.align === "left" ? -blockWidth / 2 : 0;
+      textLines.forEach((line, index) => {
+        context.fillText(line, lineX, firstLineY + index * lineHeight);
+      });
+      context.restore();
+    }
+
+    return canvas.toDataURL("image/png");
+  }
+
+  function showSavePreview(dataUrl) {
+    const dialog = document.createElement("dialog");
+    dialog.className = "save-dialog";
+    dialog.innerHTML = `
+      <div class="save-dialog__header">
+        <div>
+          <span>YOUR CARD IS READY</span>
+          <strong>长按图片保存到相册</strong>
+        </div>
+        <button type="button" aria-label="关闭保存窗口">×</button>
+      </div>
+      <img alt="保存预览" />
+    `;
+    const image = dialog.querySelector("img");
+    image.src = dataUrl;
+    const closeButton = dialog.querySelector("button");
+    closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  }
+
+  function triggerDownload(dataUrl) {
+    const link = document.createElement("a");
+    const date = new Date();
+    const stamp = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("");
+    link.download = `christmas-card-${stamp}.png`;
+    link.href = dataUrl;
+    document.body.append(link);
+    link.click();
+    link.remove();
+  }
+
+  async function saveCardAsImage() {
+    elements.saveCardButton.disabled = true;
+    const originalLabel = elements.saveCardButton.textContent;
+    elements.saveCardButton.textContent = "正在生成";
+    try {
+      const dataUrl = await createCardImage();
+      const isIos =
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIos) {
+        showSavePreview(dataUrl);
+      } else {
+        triggerDownload(dataUrl);
+        showToast("贺卡图片已生成");
+      }
+    } catch (error) {
+      if (error?.message === "file-protocol-export") {
+        showToast("请通过本地服务器或网站地址打开后再保存图片");
+      } else {
+        showToast("图片生成失败，请稍后重试");
+      }
+    } finally {
+      elements.saveCardButton.disabled = false;
+      elements.saveCardButton.textContent = originalLabel;
+    }
+  }
+
+  function bindEvents() {
+    const tabs = document.querySelectorAll(".editor-tab");
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => setActiveTab(tab.dataset.tab));
+    }
+
+    elements.openPreviewButton.addEventListener("click", openPreview);
+    elements.closePreviewButton.addEventListener("click", closePreview);
+    elements.previewMusicButton.addEventListener("click", togglePreviewMusic);
+    elements.previewCardStage.addEventListener(
+      "pointerdown",
+      startPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener(
+      "pointermove",
+      trackPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener(
+      "pointerup",
+      cancelPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener(
+      "pointercancel",
+      cancelPreviewLongPress,
+    );
+    elements.previewCardStage.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      showPreviewActions();
+    });
+    elements.previewCardStage.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        showPreviewActions();
+      }
+    });
+    elements.previewActionBackdrop.addEventListener("click", hidePreviewActions);
+    elements.saveCardButton.addEventListener("click", () => {
+      hidePreviewActions();
+      saveCardAsImage();
+    });
+    elements.shareCardButton.addEventListener("click", () => {
+      hidePreviewActions();
+      shareCard();
+    });
+
+    elements.resetButton.addEventListener("click", resetCard);
+    elements.clearDecorButton.addEventListener("click", clearDecorations);
+
+    elements.cardTextInput.addEventListener("input", handleTextInput);
+    for (const button of elements.textAlignButtons) {
+      button.addEventListener("click", () => setTextAlign(button.dataset.align));
+    }
+    for (const button of elements.textColorButtons) {
+      button.addEventListener("click", () => setTextColor(button.dataset.color));
+    }
+    elements.textForm.addEventListener("submit", (event) => event.preventDefault());
+
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        !elements.previewActionSheet.hidden
+      ) {
+        hidePreviewActions();
+        return;
+      }
+      if (
+        event.key === "Escape" &&
+        !elements.previewScreen.hidden &&
+        !document.querySelector("dialog[open]")
+      ) {
+        closePreview();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && musicBox.playing) {
+        musicBox.pause();
+      }
+    });
+
+    window.addEventListener("pagehide", () => musicBox.stop());
+  }
+
+  function init() {
+    syncForm();
+    renderThemeGrid();
+    renderDecorGrid();
+    renderEditorCard();
+    bindEvents();
+
+    if (initial.invalidSharedLink) {
+      window.setTimeout(
+        () => showToast("分享链接内容不完整，已为你加载默认贺卡"),
+        500,
+      );
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (initial.fromSharedLink || params.get("mode") === "preview") {
+      window.setTimeout(openPreview, 80);
+    }
+  }
+
+  init();
+})();

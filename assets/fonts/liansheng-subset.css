@@ -1,0 +1,1170 @@
+/* Generated from Liansheng Lingguangti 2.2.14 at weight 650. */
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/base.woff2") format("woff2");
+  unicode-range: U+0-33FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u4E00.woff2") format("woff2");
+  unicode-range: U+4E00-4EFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u4F00.woff2") format("woff2");
+  unicode-range: U+4F00-4FFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5000.woff2") format("woff2");
+  unicode-range: U+5000-50FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5100.woff2") format("woff2");
+  unicode-range: U+5100-51FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5200.woff2") format("woff2");
+  unicode-range: U+5200-52FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5300.woff2") format("woff2");
+  unicode-range: U+5300-53FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5400.woff2") format("woff2");
+  unicode-range: U+5400-54FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5500.woff2") format("woff2");
+  unicode-range: U+5500-55FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5600.woff2") format("woff2");
+  unicode-range: U+5600-56FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5700.woff2") format("woff2");
+  unicode-range: U+5700-57FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5800.woff2") format("woff2");
+  unicode-range: U+5800-58FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5900.woff2") format("woff2");
+  unicode-range: U+5900-59FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5A00.woff2") format("woff2");
+  unicode-range: U+5A00-5AFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5B00.woff2") format("woff2");
+  unicode-range: U+5B00-5BFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5C00.woff2") format("woff2");
+  unicode-range: U+5C00-5CFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5D00.woff2") format("woff2");
+  unicode-range: U+5D00-5DFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5E00.woff2") format("woff2");
+  unicode-range: U+5E00-5EFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u5F00.woff2") format("woff2");
+  unicode-range: U+5F00-5FFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6000.woff2") format("woff2");
+  unicode-range: U+6000-60FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6100.woff2") format("woff2");
+  unicode-range: U+6100-61FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6200.woff2") format("woff2");
+  unicode-range: U+6200-62FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6300.woff2") format("woff2");
+  unicode-range: U+6300-63FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6400.woff2") format("woff2");
+  unicode-range: U+6400-64FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6500.woff2") format("woff2");
+  unicode-range: U+6500-65FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6600.woff2") format("woff2");
+  unicode-range: U+6600-66FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6700.woff2") format("woff2");
+  unicode-range: U+6700-67FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6800.woff2") format("woff2");
+  unicode-range: U+6800-68FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6900.woff2") format("woff2");
+  unicode-range: U+6900-69FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6A00.woff2") format("woff2");
+  unicode-range: U+6A00-6AFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6B00.woff2") format("woff2");
+  unicode-range: U+6B00-6BFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6C00.woff2") format("woff2");
+  unicode-range: U+6C00-6CFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6D00.woff2") format("woff2");
+  unicode-range: U+6D00-6DFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6E00.woff2") format("woff2");
+  unicode-range: U+6E00-6EFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u6F00.woff2") format("woff2");
+  unicode-range: U+6F00-6FFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7000.woff2") format("woff2");
+  unicode-range: U+7000-70FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7100.woff2") format("woff2");
+  unicode-range: U+7100-71FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7200.woff2") format("woff2");
+  unicode-range: U+7200-72FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7300.woff2") format("woff2");
+  unicode-range: U+7300-73FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7400.woff2") format("woff2");
+  unicode-range: U+7400-74FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7500.woff2") format("woff2");
+  unicode-range: U+7500-75FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7600.woff2") format("woff2");
+  unicode-range: U+7600-76FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7700.woff2") format("woff2");
+  unicode-range: U+7700-77FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7800.woff2") format("woff2");
+  unicode-range: U+7800-78FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7900.woff2") format("woff2");
+  unicode-range: U+7900-79FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7A00.woff2") format("woff2");
+  unicode-range: U+7A00-7AFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7B00.woff2") format("woff2");
+  unicode-range: U+7B00-7BFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7C00.woff2") format("woff2");
+  unicode-range: U+7C00-7CFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7D00.woff2") format("woff2");
+  unicode-range: U+7D00-7DFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7E00.woff2") format("woff2");
+  unicode-range: U+7E00-7EFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u7F00.woff2") format("woff2");
+  unicode-range: U+7F00-7FFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8000.woff2") format("woff2");
+  unicode-range: U+8000-80FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8100.woff2") format("woff2");
+  unicode-range: U+8100-81FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8200.woff2") format("woff2");
+  unicode-range: U+8200-82FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8300.woff2") format("woff2");
+  unicode-range: U+8300-83FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8400.woff2") format("woff2");
+  unicode-range: U+8400-84FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8500.woff2") format("woff2");
+  unicode-range: U+8500-85FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8600.woff2") format("woff2");
+  unicode-range: U+8600-86FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8700.woff2") format("woff2");
+  unicode-range: U+8700-87FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8800.woff2") format("woff2");
+  unicode-range: U+8800-88FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8900.woff2") format("woff2");
+  unicode-range: U+8900-89FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8A00.woff2") format("woff2");
+  unicode-range: U+8A00-8AFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8B00.woff2") format("woff2");
+  unicode-range: U+8B00-8BFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8C00.woff2") format("woff2");
+  unicode-range: U+8C00-8CFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8D00.woff2") format("woff2");
+  unicode-range: U+8D00-8DFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8E00.woff2") format("woff2");
+  unicode-range: U+8E00-8EFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u8F00.woff2") format("woff2");
+  unicode-range: U+8F00-8FFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9000.woff2") format("woff2");
+  unicode-range: U+9000-90FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9100.woff2") format("woff2");
+  unicode-range: U+9100-91FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9200.woff2") format("woff2");
+  unicode-range: U+9200-92FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9300.woff2") format("woff2");
+  unicode-range: U+9300-93FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9400.woff2") format("woff2");
+  unicode-range: U+9400-94FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9500.woff2") format("woff2");
+  unicode-range: U+9500-95FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9600.woff2") format("woff2");
+  unicode-range: U+9600-96FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9700.woff2") format("woff2");
+  unicode-range: U+9700-97FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9800.woff2") format("woff2");
+  unicode-range: U+9800-98FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9900.woff2") format("woff2");
+  unicode-range: U+9900-99FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9A00.woff2") format("woff2");
+  unicode-range: U+9A00-9AFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9B00.woff2") format("woff2");
+  unicode-range: U+9B00-9BFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9C00.woff2") format("woff2");
+  unicode-range: U+9C00-9CFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9D00.woff2") format("woff2");
+  unicode-range: U+9D00-9DFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9E00.woff2") format("woff2");
+  unicode-range: U+9E00-9EFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u9F00.woff2") format("woff2");
+  unicode-range: U+9F00-9FFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uAC00.woff2") format("woff2");
+  unicode-range: U+AC00-ACFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uAD00.woff2") format("woff2");
+  unicode-range: U+AD00-ADFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uAE00.woff2") format("woff2");
+  unicode-range: U+AE00-AEFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uAF00.woff2") format("woff2");
+  unicode-range: U+AF00-AFFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB000.woff2") format("woff2");
+  unicode-range: U+B000-B0FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB100.woff2") format("woff2");
+  unicode-range: U+B100-B1FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB200.woff2") format("woff2");
+  unicode-range: U+B200-B2FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB300.woff2") format("woff2");
+  unicode-range: U+B300-B3FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB400.woff2") format("woff2");
+  unicode-range: U+B400-B4FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB500.woff2") format("woff2");
+  unicode-range: U+B500-B5FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB600.woff2") format("woff2");
+  unicode-range: U+B600-B6FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB700.woff2") format("woff2");
+  unicode-range: U+B700-B7FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB800.woff2") format("woff2");
+  unicode-range: U+B800-B8FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uB900.woff2") format("woff2");
+  unicode-range: U+B900-B9FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uBA00.woff2") format("woff2");
+  unicode-range: U+BA00-BAFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uBB00.woff2") format("woff2");
+  unicode-range: U+BB00-BBFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uBC00.woff2") format("woff2");
+  unicode-range: U+BC00-BCFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uBD00.woff2") format("woff2");
+  unicode-range: U+BD00-BDFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uBE00.woff2") format("woff2");
+  unicode-range: U+BE00-BEFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uBF00.woff2") format("woff2");
+  unicode-range: U+BF00-BFFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC000.woff2") format("woff2");
+  unicode-range: U+C000-C0FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC100.woff2") format("woff2");
+  unicode-range: U+C100-C1FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC200.woff2") format("woff2");
+  unicode-range: U+C200-C2FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC300.woff2") format("woff2");
+  unicode-range: U+C300-C3FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC400.woff2") format("woff2");
+  unicode-range: U+C400-C4FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC500.woff2") format("woff2");
+  unicode-range: U+C500-C5FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC600.woff2") format("woff2");
+  unicode-range: U+C600-C6FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC700.woff2") format("woff2");
+  unicode-range: U+C700-C7FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC800.woff2") format("woff2");
+  unicode-range: U+C800-C8FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uC900.woff2") format("woff2");
+  unicode-range: U+C900-C9FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uCA00.woff2") format("woff2");
+  unicode-range: U+CA00-CAFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uCB00.woff2") format("woff2");
+  unicode-range: U+CB00-CBFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uCC00.woff2") format("woff2");
+  unicode-range: U+CC00-CCFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uCD00.woff2") format("woff2");
+  unicode-range: U+CD00-CDFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uCE00.woff2") format("woff2");
+  unicode-range: U+CE00-CEFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uCF00.woff2") format("woff2");
+  unicode-range: U+CF00-CFFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD000.woff2") format("woff2");
+  unicode-range: U+D000-D0FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD100.woff2") format("woff2");
+  unicode-range: U+D100-D1FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD200.woff2") format("woff2");
+  unicode-range: U+D200-D2FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD300.woff2") format("woff2");
+  unicode-range: U+D300-D3FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD400.woff2") format("woff2");
+  unicode-range: U+D400-D4FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD500.woff2") format("woff2");
+  unicode-range: U+D500-D5FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD600.woff2") format("woff2");
+  unicode-range: U+D600-D6FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uD700.woff2") format("woff2");
+  unicode-range: U+D700-D7FF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uFE00.woff2") format("woff2");
+  unicode-range: U+FE00-FEFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/uFF00.woff2") format("woff2");
+  unicode-range: U+FF00-FFFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liansheng Lingguangti";
+  src: url("./liansheng-subsets/u20B00.woff2") format("woff2");
+  unicode-range: U+20B00-20BFF;
+  font-style: normal;
+  font-weight: 650;
+  font-display: swap;
+}

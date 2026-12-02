@@ -1,0 +1,15 @@
+莲生灵光体 / Liansheng Lingguangti 文件修改说明
+
+原始字体：LianshengLingguangti-2.2.14-Variable.ttf
+原始版本：2.2.14
+原始项目：https://github.com/kim-wing/liansheng-lingguangti
+修改日期：2026-11-29
+
+修改内容：
+仅将官方 TTF 字体容器转换为 WOFF2 格式，用于网页加载。
+未修改字体名称、字形、字重轴或字符映射。
+
+转换后文件：
+LianshengLingguangti-2.2.14-Variable.woff2
+
+本字体继续按随附 Arphic Public License 分发。
