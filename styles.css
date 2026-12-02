@@ -1093,16 +1093,15 @@ textarea:focus-visible {
   overflow: hidden;
   color: var(--cream-100);
   background:
-    radial-gradient(circle at 50% 26%, rgba(91, 133, 109, 0.3), transparent 40%),
-    radial-gradient(circle at 8% 8%, rgba(167, 130, 66, 0.1), transparent 28%),
-    linear-gradient(160deg, #173b30 0%, #102b24 48%, #0c211c 100%);
+    linear-gradient(180deg, rgba(39, 9, 8, 0.12), rgba(31, 7, 7, 0.25)),
+    url("./assets/backgrounds/christmas-pattern.webp") center / cover;
 }
 
 .preview-screen::before {
   position: absolute;
   inset: 0;
   content: "";
-  opacity: 0.22;
+  opacity: 0.08;
   background-image:
     radial-gradient(circle, rgba(255, 255, 255, 0.75) 0 1px, transparent 1.4px),
     radial-gradient(circle, rgba(255, 235, 176, 0.55) 0 0.7px, transparent 1.1px);
@@ -1475,8 +1474,8 @@ textarea:focus-visible {
   visibility: hidden;
   pointer-events: none;
   background:
-    radial-gradient(circle at 50% 42%, rgba(147, 63, 61, 0.28), transparent 44%),
-    linear-gradient(155deg, #782529 0%, #681b22 55%, #4e111b 100%);
+    linear-gradient(180deg, rgba(31, 5, 5, 0.08), rgba(31, 5, 5, 0.22)),
+    url("./assets/backgrounds/christmas-pattern.webp") center / cover;
   transition:
     opacity 280ms ease,
     visibility 0s linear 280ms;
@@ -1569,67 +1568,43 @@ textarea:focus-visible {
   object-fit: contain;
 }
 
-.showcase-star {
+.showcase-tree-finale {
   position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+
+.decor-showcase.is-visible .showcase-tree-finale {
+  animation: showcase-tree-rise 1.25s var(--tree-finale-delay, 0ms)
+    var(--ease-out) both;
+}
+
+.showcase-tree-finale img {
+  position: relative;
   z-index: 1;
-  display: block;
-  background: rgba(255, 178, 180, 0.75);
-  clip-path: polygon(
-    50% 0,
-    61% 34%,
-    98% 35%,
-    68% 56%,
-    79% 92%,
-    50% 70%,
-    21% 92%,
-    32% 56%,
-    2% 35%,
-    39% 34%
+  width: auto;
+  max-width: min(76vw, 340px);
+  max-height: 63dvh;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 18px rgba(255, 222, 145, 0.2))
+    drop-shadow(0 24px 28px rgba(31, 5, 6, 0.34));
+}
+
+.showcase-tree-finale__halo {
+  position: absolute;
+  width: min(82vw, 380px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 219, 132, 0.2),
+    rgba(255, 213, 119, 0.07) 42%,
+    transparent 70%
   );
-  filter: drop-shadow(0 5px 8px rgba(48, 8, 14, 0.25));
-}
-
-.showcase-star--one {
-  top: 5%;
-  left: 8%;
-  width: 19%;
-  aspect-ratio: 1;
-  transform: rotate(-18deg);
-}
-
-.showcase-star--two {
-  top: 12%;
-  right: 5%;
-  width: 25%;
-  aspect-ratio: 1;
-  opacity: 0.68;
-  transform: rotate(14deg);
-}
-
-.showcase-star--three {
-  right: 9%;
-  bottom: 7%;
-  width: 18%;
-  aspect-ratio: 1;
-  opacity: 0.56;
-  transform: rotate(-8deg);
-}
-
-.showcase-star--four {
-  bottom: 20%;
-  left: -2%;
-  width: 13%;
-  aspect-ratio: 1;
-  opacity: 0.5;
-  transform: rotate(17deg);
-}
-
-.showcase-star--five {
-  top: 48%;
-  right: -7%;
-  width: 11%;
-  aspect-ratio: 1;
-  opacity: 0.46;
 }
 
 .preview-screen.is-showcasing .preview-card-stage {
@@ -2185,6 +2160,21 @@ textarea:focus-visible {
   100% {
     opacity: 0;
     transform: translateY(-36px) rotate(4deg) scale(1.04);
+  }
+}
+
+@keyframes showcase-tree-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.88);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 

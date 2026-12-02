@@ -1374,6 +1374,10 @@
       return;
     }
 
+    elements.decorShowcase.style.setProperty(
+      "--tree-finale-delay",
+      `${totalDuration + 80}ms`,
+    );
     elements.previewScreen.classList.add("is-showcasing");
     elements.decorShowcase.hidden = false;
     window.requestAnimationFrame(() => {
@@ -1382,7 +1386,7 @@
     window.clearTimeout(openEffectsTimer);
     openEffectsTimer = window.setTimeout(
       finishDecorShowcase,
-      totalDuration + 520,
+      totalDuration + 2950,
     );
   }
 

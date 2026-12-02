@@ -27,7 +27,7 @@ node serve.js
 ## 当前功能
 
 - 点击预览后，复古红信封先从暗色圣诞场景中浮现，贺卡从封套中抽出。
-- 用户选择的装饰先在红色纸艺背景中按添加顺序逐个单独展示；全部展示完成后，才出现带有完整装饰和祝福文字的圣诞树贺卡。
+- 用户选择的装饰先在无文字的红底圣诞纹样中按添加顺序逐个单独展示；随后出现圣诞树终场，最后才进入带有完整装饰和祝福文字的贺卡。
 - 三种背景氛围：暖纸晨光、松林暮色、莓果夜色。
 - 11 个圣诞装饰，每一种都可以重复添加多个实例，并可独立拖动、缩放、旋转和删除。
 - 文字和装饰都可放在贺卡任意位置，包括卡片底部与边缘。
@@ -67,7 +67,8 @@ node serve.js
 
 ## 素材与音乐
 
-- `assets/backgrounds/tree-card.webp`：页面和图片导出使用的贺卡背景，约 68KB。
+- `assets/backgrounds/christmas-pattern.webp`：动画展示和最终预览使用的无文字圣诞纹样背景。
+- `assets/backgrounds/tree-card.webp`：编辑区和图片导出使用的贺卡背景，约 68KB。
 - `assets/elements/`：11 个 WebP 透明装饰，合计约 200KB；带 `-thumb` 后缀的是列表缩略图。
 - `assets/fonts/LianshengLingguangti-2.2.14-Variable.woff2`：莲生灵光体 2.2.14 可变字体，采用 Arphic Public License，可用于个人和商业项目。字体介绍来源：[猫啃网](https://www.maoken.com/freefonts/31627.html)。
 - `assets/fonts/liansheng-subset.css` 与 `assets/fonts/liansheng-subsets/`：裁切到 650 字重并按 Unicode 区间拆分的网页字体。
