@@ -1556,7 +1556,7 @@
 
     const fragment = document.createDocumentFragment();
     const flakeCount =
-      window.matchMedia("(max-width: 700px), (pointer: coarse)").matches ? 16 : 24;
+      window.matchMedia("(max-width: 700px), (pointer: coarse)").matches ? 28 : 36;
     for (let index = 0; index < flakeCount; index += 1) {
       const flake = document.createElement("span");
       flake.className = "snowflake";
