@@ -408,37 +408,13 @@ textarea:focus-visible {
   pointer-events: none;
 }
 
-.christmas-card.is-animation-ready:not(.is-decor-playing) .placed-item,
-.christmas-card.is-animation-ready:not(.is-decor-playing) .card-text-block {
+.christmas-card.is-animation-ready:not(.is-tree-revealed) .placed-item,
+.christmas-card.is-animation-ready:not(.is-tree-revealed) .card-text-block {
   opacity: 0;
 }
 
-.christmas-card.is-decor-playing .placed-item {
-  opacity: 0;
-  animation: ornament-pop 760ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: var(--decor-delay, 0ms);
-}
-
-.christmas-card.is-decor-playing .placed-item::after {
-  position: absolute;
-  inset: -18%;
-  content: "";
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(255, 235, 164, 0.8),
-    rgba(255, 228, 144, 0.16) 40%,
-    transparent 70%
-  );
-  opacity: 0;
-  pointer-events: none;
-  animation: ornament-flash 680ms ease-out both;
-  animation-delay: var(--decor-delay, 0ms);
-}
-
-.christmas-card.is-decor-playing .card-text-block {
-  animation: text-arrive 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: var(--text-reveal-delay, 360ms);
+.christmas-card.is-tree-revealed .card-text-block {
+  animation: tree-text-in 820ms 220ms var(--ease-out) both;
 }
 
 .christmas-card.is-animation-ready .tree-glints {
@@ -1489,6 +1465,146 @@ textarea:focus-visible {
   opacity: 0.58;
 }
 
+.decor-showcase {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(147, 63, 61, 0.28), transparent 44%),
+    linear-gradient(155deg, #782529 0%, #681b22 55%, #4e111b 100%);
+  transition:
+    opacity 280ms ease,
+    visibility 0s linear 280ms;
+}
+
+.decor-showcase::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  opacity: 0.26;
+  background-image:
+    radial-gradient(circle, rgba(255, 239, 213, 0.6) 0 0.7px, transparent 1px),
+    radial-gradient(circle, rgba(0, 0, 0, 0.55) 0 0.8px, transparent 1.2px);
+  background-position: 0 0, 7px 11px;
+  background-size: 13px 13px, 17px 17px;
+  mix-blend-mode: soft-light;
+}
+
+.decor-showcase.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+.decor-showcase[hidden] {
+  display: none;
+}
+
+.decor-showcase__stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.decor-showcase__item {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  animation: showcase-item-cycle var(--showcase-duration, 760ms)
+    var(--showcase-delay, 0ms) ease-in-out both;
+}
+
+.decor-showcase__item img {
+  display: block;
+  width: auto;
+  max-width: min(68vw, 310px);
+  max-height: 55dvh;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 1px #f8efd9)
+    drop-shadow(0 0 2px #f8efd9)
+    drop-shadow(0 16px 18px rgba(34, 10, 13, 0.28));
+  transform: rotate(var(--showcase-rotation, 0deg));
+}
+
+.showcase-star {
+  position: absolute;
+  z-index: 1;
+  display: block;
+  background: rgba(255, 178, 180, 0.75);
+  clip-path: polygon(
+    50% 0,
+    61% 34%,
+    98% 35%,
+    68% 56%,
+    79% 92%,
+    50% 70%,
+    21% 92%,
+    32% 56%,
+    2% 35%,
+    39% 34%
+  );
+  filter: drop-shadow(0 5px 8px rgba(48, 8, 14, 0.25));
+}
+
+.showcase-star--one {
+  top: 5%;
+  left: 8%;
+  width: 19%;
+  aspect-ratio: 1;
+  transform: rotate(-18deg);
+}
+
+.showcase-star--two {
+  top: 12%;
+  right: 5%;
+  width: 25%;
+  aspect-ratio: 1;
+  opacity: 0.68;
+  transform: rotate(14deg);
+}
+
+.showcase-star--three {
+  right: 9%;
+  bottom: 7%;
+  width: 18%;
+  aspect-ratio: 1;
+  opacity: 0.56;
+  transform: rotate(-8deg);
+}
+
+.showcase-star--four {
+  bottom: 20%;
+  left: -2%;
+  width: 13%;
+  aspect-ratio: 1;
+  opacity: 0.5;
+  transform: rotate(17deg);
+}
+
+.showcase-star--five {
+  top: 48%;
+  right: -7%;
+  width: 11%;
+  aspect-ratio: 1;
+  opacity: 0.46;
+}
+
+.preview-screen.is-showcasing .preview-card-stage {
+  opacity: 0;
+  transform: scale(0.94);
+}
+
+.preview-screen.is-showcasing .preview-caption {
+  opacity: 0;
+}
+
 .preview-card-stage {
   position: relative;
   width: auto;
@@ -1502,6 +1618,9 @@ textarea:focus-visible {
   aspect-ratio: 3 / 4;
   touch-action: manipulation;
   -webkit-touch-callout: none;
+  transition:
+    opacity 650ms ease,
+    transform 850ms var(--ease-out);
 }
 
 .preview-card-stage img {
@@ -2012,40 +2131,23 @@ textarea:focus-visible {
   }
 }
 
-@keyframes ornament-pop {
+@keyframes showcase-item-cycle {
   0% {
     opacity: 0;
-    transform: translate(-50%, calc(-50% + 20px))
-      rotate(calc(var(--item-rotation) - 7deg)) scale(0.48);
+    transform: translateY(30px) rotate(-4deg) scale(0.78);
   }
-  58% {
+  16%,
+  72% {
     opacity: 1;
-    transform: translate(-50%, calc(-50% - 5px))
-      rotate(calc(var(--item-rotation) + 2deg)) scale(1.09);
+    transform: translateY(0) rotate(0deg) scale(1);
   }
-  82% {
-    transform: translate(-50%, calc(-50% + 1px))
-      rotate(var(--item-rotation)) scale(0.98);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -50%) rotate(var(--item-rotation)) scale(1);
-  }
-}
-
-@keyframes ornament-flash {
-  0%,
   100% {
     opacity: 0;
-    transform: scale(0.5);
-  }
-  35% {
-    opacity: 0.76;
-    transform: scale(1);
+    transform: translateY(-36px) rotate(4deg) scale(1.04);
   }
 }
 
-@keyframes text-arrive {
+@keyframes tree-text-in {
   0% {
     opacity: 0;
     filter: blur(4px);

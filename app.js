@@ -131,6 +131,8 @@
     previewCaption: document.querySelector("#previewCaption"),
     previewMusicButton: document.querySelector("#previewMusicButton"),
     snowLayer: document.querySelector("#snowLayer"),
+    decorShowcase: document.querySelector("#decorShowcase"),
+    decorShowcaseStage: document.querySelector("#decorShowcaseStage"),
     previewActionSheet: document.querySelector("#previewActionSheet"),
     previewActionBackdrop: document.querySelector("#previewActionBackdrop"),
     saveCardButton: document.querySelector("#saveCardButton"),
@@ -147,6 +149,7 @@
   let openEffectsTimer = 0;
   let revealTimer = 0;
   let decorationTimer = 0;
+  let showcaseHideTimer = 0;
   let previewPressTimer = 0;
   let previewPressStart = null;
   let lastPreviewFocus = null;
@@ -524,10 +527,7 @@
     }
 
     const placedLayer = card.querySelector(".placed-layer");
-    const animationStep = interactive
-      ? 0
-      : Math.min(210, 2500 / Math.max(state.elements.length, 1));
-    for (const [index, elementState] of state.elements.entries()) {
+    for (const elementState of state.elements) {
       const asset = ASSET_BY_ID.get(elementState.assetId);
       if (!asset) {
         continue;
@@ -548,11 +548,6 @@
       item.style.top = `${elementState.y}%`;
       item.style.width = `${elementState.size}%`;
       item.style.transform = `translate(-50%, -50%) rotate(${elementState.rotation}deg)`;
-      item.style.setProperty("--item-rotation", `${elementState.rotation}deg`);
-      item.style.setProperty(
-        "--decor-delay",
-        `${Math.round(index * animationStep)}ms`,
-      );
       item.style.setProperty(
         "--counter-rotation",
         `${-elementState.rotation}deg`,
@@ -635,12 +630,6 @@
 
     if (!interactive) {
       card.classList.add("is-animation-ready");
-      card.style.setProperty(
-        "--text-reveal-delay",
-        `${Math.round(
-          Math.min(2500, state.elements.length * animationStep) + 360,
-        )}ms`,
-      );
     }
 
     if (interactive) {
@@ -1312,9 +1301,91 @@
     showToast("已移除全部装饰");
   }
 
+  function resetDecorShowcase() {
+    window.clearTimeout(showcaseHideTimer);
+    showcaseHideTimer = 0;
+    elements.decorShowcase.classList.remove("is-visible");
+    elements.decorShowcase.hidden = true;
+    elements.decorShowcaseStage.replaceChildren();
+    elements.previewScreen.classList.remove("is-showcasing");
+  }
+
+  function renderDecorShowcase() {
+    const assets = state.elements
+      .map((item) => ASSET_BY_ID.get(item.assetId))
+      .filter(Boolean);
+    const fragment = document.createDocumentFragment();
+    const count = assets.length;
+    const step = Math.max(
+      190,
+      Math.min(950, 7000 / Math.max(count - 1, 1)),
+    );
+    const duration = Math.max(300, Math.min(1200, Math.round(step * 1.25)));
+
+    assets.forEach((asset, index) => {
+      const item = document.createElement("div");
+      item.className = "decor-showcase__item";
+      item.style.setProperty("--showcase-delay", `${Math.round(index * step)}ms`);
+      item.style.setProperty("--showcase-duration", `${duration}ms`);
+      item.style.setProperty(
+        "--showcase-rotation",
+        `${index % 2 === 0 ? -5 : 5}deg`,
+      );
+
+      const image = document.createElement("img");
+      image.src = asset.src;
+      image.alt = asset.name;
+      image.draggable = false;
+      item.append(image);
+      fragment.append(item);
+    });
+
+    elements.decorShowcaseStage.replaceChildren(fragment);
+    return {
+      count,
+      totalDuration: count > 0 ? duration + (count - 1) * step : 0,
+    };
+  }
+
+  function finishDecorShowcase() {
+    elements.previewScreen.classList.remove("is-showcasing");
+    elements.decorShowcase.classList.remove("is-visible");
+    window.clearTimeout(showcaseHideTimer);
+    showcaseHideTimer = window.setTimeout(() => {
+      elements.decorShowcase.hidden = true;
+    }, 300);
+
+    previewCardElement?.classList.add("is-tree-revealed", "is-celebrating");
+    elements.previewCaption.textContent = "长按贺卡，保存或分享";
+  }
+
+  function startDecorShowcase() {
+    if (!previewCardElement) {
+      return;
+    }
+
+    const { count, totalDuration } = renderDecorShowcase();
+    if (count === 0) {
+      finishDecorShowcase();
+      return;
+    }
+
+    elements.previewScreen.classList.add("is-showcasing");
+    elements.decorShowcase.hidden = false;
+    window.requestAnimationFrame(() => {
+      elements.decorShowcase.classList.add("is-visible");
+    });
+    window.clearTimeout(openEffectsTimer);
+    openEffectsTimer = window.setTimeout(
+      finishDecorShowcase,
+      totalDuration + 520,
+    );
+  }
+
   function openPreview() {
     lastPreviewFocus = document.activeElement;
     hidePreviewActions();
+    resetDecorShowcase();
     renderPreviewCard();
     elements.previewScreen.hidden = false;
     elements.previewScreen.classList.remove("is-open", "is-revealing");
@@ -1331,28 +1402,16 @@
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const sequenceDuration = Math.min(
-      2500,
-      state.elements.length *
-        Math.min(210, 2500 / Math.max(state.elements.length, 1)),
-    );
 
     window.clearTimeout(decorationTimer);
     if (reducedMotion) {
-      previewCardElement?.classList.add("is-decor-playing", "is-celebrating");
+      previewCardElement?.classList.add("is-tree-revealed", "is-celebrating");
       elements.previewScreen.classList.remove("is-revealing");
       elements.previewCaption.textContent = "长按贺卡，保存或分享";
     } else {
-      decorationTimer = window.setTimeout(() => {
-        previewCardElement?.classList.add("is-decor-playing");
-      }, 2250);
+      decorationTimer = window.setTimeout(startDecorShowcase, 3000);
     }
 
-    window.clearTimeout(openEffectsTimer);
-    openEffectsTimer = window.setTimeout(() => {
-      previewCardElement?.classList.add("is-celebrating");
-      elements.previewCaption.textContent = "长按贺卡，保存或分享";
-    }, reducedMotion ? 0 : 2250 + sequenceDuration + 650);
     window.clearTimeout(revealTimer);
     revealTimer = window.setTimeout(() => {
       elements.previewScreen.classList.remove("is-revealing");
@@ -1362,6 +1421,7 @@
 
   function closePreview() {
     hidePreviewActions();
+    resetDecorShowcase();
     musicBox.stop();
     window.clearTimeout(openEffectsTimer);
     window.clearTimeout(revealTimer);
@@ -1378,7 +1438,8 @@
   function showPreviewActions() {
     if (
       elements.previewScreen.hidden ||
-      elements.previewScreen.classList.contains("is-revealing")
+      elements.previewScreen.classList.contains("is-revealing") ||
+      elements.previewScreen.classList.contains("is-showcasing")
     ) {
       return;
     }
