@@ -528,13 +528,7 @@
     }
 
     const placedLayer = card.querySelector(".placed-layer");
-    const placementStep = interactive
-      ? 0
-      : Math.max(
-          140,
-          Math.min(4500 / Math.max(state.elements.length - 1, 1), 520),
-        );
-    for (const [index, elementState] of state.elements.entries()) {
+    for (const elementState of state.elements) {
       const asset = ASSET_BY_ID.get(elementState.assetId);
       if (!asset) {
         continue;
@@ -556,10 +550,6 @@
       item.style.width = `${elementState.size}%`;
       item.style.transform = `translate(-50%, -50%) rotate(${elementState.rotation}deg)`;
       item.style.setProperty("--item-rotation", `${elementState.rotation}deg`);
-      item.style.setProperty(
-        "--placement-delay",
-        `${Math.round(index * placementStep)}ms`,
-      );
       item.style.setProperty(
         "--counter-rotation",
         `${-elementState.rotation}deg`,
@@ -1378,21 +1368,13 @@
     }, 550);
 
     previewCardElement?.classList.add("is-tree-entering");
-    const placementStep = Math.max(
-      140,
-      Math.min(4500 / Math.max(state.elements.length - 1, 1), 520),
-    );
-    const placementDuration =
-      state.elements.length > 0
-        ? (state.elements.length - 1) * placementStep + 980
-        : 0;
     window.clearTimeout(placementTimer);
     placementTimer = window.setTimeout(() => {
       previewCardElement?.classList.add("is-placing-decorations");
       window.clearTimeout(openEffectsTimer);
       openEffectsTimer = window.setTimeout(
         finishTreePlacement,
-        placementDuration + 220,
+        state.elements.length > 0 ? 1100 : 300,
       );
     }, 650);
   }
