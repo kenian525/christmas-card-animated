@@ -6,7 +6,7 @@
 
 ## 在线地址
 
-https://kenian525.github.io/christmas-card/
+https://kenian525.github.io/christmas-card-animated/
 
 ## 本地预览
 
