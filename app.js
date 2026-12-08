@@ -3,7 +3,10 @@
 
   const STORAGE_KEY = "christmas-card-studio:v1";
   const CARD_BACKGROUND = "./assets/backgrounds/tree-card.webp";
+  const PAGE_BACKGROUND = "./assets/backgrounds/christmas-pattern.webp";
   const BACKGROUND_MUSIC_SRC = "./assets/audio/uplifting-christmas.mp3";
+  const VIDEO_WIDTH = 720;
+  const VIDEO_HEIGHT = 1280;
   const TEXT_ID = "card-text";
 
   const THEMES = [
@@ -136,11 +139,16 @@
     previewActionSheet: document.querySelector("#previewActionSheet"),
     previewActionBackdrop: document.querySelector("#previewActionBackdrop"),
     saveCardButton: document.querySelector("#saveCardButton"),
+    saveVideoButton: document.querySelector("#saveVideoButton"),
     shareCardButton: document.querySelector("#shareCardButton"),
     toast: document.querySelector("#toast"),
   };
 
   const imageCache = new Map();
+  const videoSnowflakes = createVideoSnowflakes(54);
+  let videoPageBackground = null;
+  let videoCardBackground = null;
+  let videoFinalAssetImages = [];
   let editorCardElement = null;
   let previewCardElement = null;
   let selectedId = null;
@@ -1312,7 +1320,7 @@
     elements.previewScreen.classList.remove("is-showcasing");
   }
 
-  function renderDecorShowcase() {
+  function getUniqueSelectedAssets() {
     const seenAssetIds = new Set();
     const assets = [];
     for (const item of state.elements) {
@@ -1323,6 +1331,11 @@
       seenAssetIds.add(asset.id);
       assets.push(asset);
     }
+    return assets;
+  }
+
+  function renderDecorShowcase() {
+    const assets = getUniqueSelectedAssets();
     const fragment = document.createDocumentFragment();
     const count = assets.length;
     const step = Math.max(
@@ -1781,6 +1794,721 @@
     return canvas.toDataURL("image/png");
   }
 
+  function smoothStep(minimum, maximum, value) {
+    const progress = clamp((value - minimum) / (maximum - minimum), 0, 1);
+    return progress * progress * (3 - 2 * progress);
+  }
+
+  function drawCoverImage(context, image, x, y, width, height) {
+    const imageWidth = image.naturalWidth || image.width;
+    const imageHeight = image.naturalHeight || image.height;
+    const scale = Math.max(width / imageWidth, height / imageHeight);
+    const drawWidth = imageWidth * scale;
+    const drawHeight = imageHeight * scale;
+    context.drawImage(
+      image,
+      x + (width - drawWidth) / 2,
+      y + (height - drawHeight) / 2,
+      drawWidth,
+      drawHeight,
+    );
+  }
+
+  function roundedRectPath(context, x, y, width, height, radius) {
+    const r = Math.min(radius, width / 2, height / 2);
+    context.beginPath();
+    context.moveTo(x + r, y);
+    context.arcTo(x + width, y, x + width, y + height, r);
+    context.arcTo(x + width, y + height, x, y + height, r);
+    context.arcTo(x, y + height, x, y, r);
+    context.arcTo(x, y, x + width, y, r);
+    context.closePath();
+  }
+
+  function drawVideoStar(context, x, y, radius, color, rotation = 0) {
+    context.save();
+    context.translate(x, y);
+    context.rotate(rotation);
+    context.fillStyle = color;
+    context.beginPath();
+    for (let point = 0; point < 16; point += 1) {
+      const angle = (Math.PI * point) / 8 - Math.PI / 2;
+      const length = point % 2 === 0 ? radius : radius * 0.34;
+      const px = Math.cos(angle) * length;
+      const py = Math.sin(angle) * length;
+      if (point === 0) {
+        context.moveTo(px, py);
+      } else {
+        context.lineTo(px, py);
+      }
+    }
+    context.closePath();
+    context.fill();
+    context.restore();
+  }
+
+  function drawVideoEnvelopeFrame(context, time) {
+    const background = context.createLinearGradient(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+    background.addColorStop(0, "#5a302d");
+    background.addColorStop(0.5, "#381e1d");
+    background.addColorStop(1, "#201313");
+    context.fillStyle = background;
+    context.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+
+    context.save();
+    context.globalAlpha = 0.3;
+    for (let x = -10; x < VIDEO_WIDTH; x += 34) {
+      context.fillStyle =
+        x % 68 === 0 ? "rgba(255,239,213,0.08)" : "rgba(12,5,5,0.24)";
+      context.fillRect(x, 0, 14, VIDEO_HEIGHT);
+    }
+    context.restore();
+
+    const glow = context.createRadialGradient(360, 420, 12, 360, 420, 420);
+    glow.addColorStop(0, "rgba(213,143,87,0.26)");
+    glow.addColorStop(1, "rgba(213,143,87,0)");
+    context.fillStyle = glow;
+    context.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+
+    const stars = [
+      [76, 150, 34, -0.25],
+      [646, 224, 46, 0.16],
+      [70, 1040, 25, 0.3],
+      [640, 1112, 39, -0.18],
+    ];
+    for (const [x, y, radius, rotation] of stars) {
+      drawVideoStar(
+        context,
+        x,
+        y,
+        radius,
+        "rgba(255, 183, 181, 0.58)",
+        rotation,
+      );
+    }
+
+    const entrance = smoothStep(0.05, 0.62, time);
+    const exit = smoothStep(2.15, 2.65, time);
+    const opacity = entrance * (1 - exit);
+    const rise = smoothStep(0.48, 1.85, time);
+    const envelopeY = 675 + (1 - entrance) * 32 - exit * 20;
+
+    context.save();
+    context.globalAlpha = opacity;
+    context.translate(360, envelopeY);
+    const envelopeScale = 0.92 + entrance * 0.08;
+    context.scale(envelopeScale, envelopeScale);
+
+    context.fillStyle = "#9f1026";
+    context.beginPath();
+    context.moveTo(-170, -18);
+    context.lineTo(0, -158);
+    context.lineTo(170, -18);
+    context.closePath();
+    context.fill();
+
+    const letterY = -208 - rise * 112;
+    roundedRectPath(context, -130, letterY, 260, 308, 4);
+    context.fillStyle = "#f6eedb";
+    context.shadowColor = "rgba(45, 7, 10, 0.28)";
+    context.shadowBlur = 18;
+    context.shadowOffsetY = 9;
+    context.fill();
+    context.shadowColor = "transparent";
+
+    context.strokeStyle = "rgba(39, 103, 70, 0.34)";
+    context.lineWidth = 1;
+    roundedRectPath(context, -112, letterY + 22, 224, 264, 2);
+    context.stroke();
+    context.fillStyle = "#27704c";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.font = '700 10px Georgia, "Times New Roman", serif';
+    context.fillText("A LITTLE CHRISTMAS WISH", 0, letterY + 78);
+    context.font = 'italic 48px Georgia, "Times New Roman", serif';
+    context.fillText("Merry", 0, letterY + 137);
+    context.fillText("Christmas", 0, letterY + 184);
+    context.fillStyle = "#a32a32";
+    context.font = '700 9px Georgia, "Times New Roman", serif';
+    context.fillText("FOR YOU", 0, letterY + 236);
+
+    const red = context.createLinearGradient(-170, 0, 170, 220);
+    red.addColorStop(0, "#d31e35");
+    red.addColorStop(0.62, "#a20d24");
+    red.addColorStop(1, "#7d0b1e");
+    context.fillStyle = red;
+    context.fillRect(-170, -18, 340, 218);
+    context.beginPath();
+    context.moveTo(-170, -18);
+    context.lineTo(0, 106);
+    context.lineTo(170, -18);
+    context.lineTo(170, 200);
+    context.lineTo(-170, 200);
+    context.closePath();
+    context.fill();
+    context.strokeStyle = "rgba(255, 207, 199, 0.2)";
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(-170, -18);
+    context.lineTo(0, 106);
+    context.lineTo(170, -18);
+    context.moveTo(-170, 200);
+    context.lineTo(0, 106);
+    context.lineTo(170, 200);
+    context.stroke();
+
+    context.fillStyle = "#761020";
+    context.beginPath();
+    context.arc(0, 110, 16, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#f0d68b";
+    context.font = "700 13px Georgia, serif";
+    context.fillText("✦", 0, 112);
+    context.restore();
+
+    context.fillStyle = `rgba(255, 244, 224, ${0.58 * opacity})`;
+    context.font = "700 10px sans-serif";
+    context.textAlign = "center";
+    context.fillText("OPENING YOUR CARD", 360, 1118);
+  }
+
+  function drawVideoPatternBackground(context) {
+    drawCoverImage(context, videoPageBackground, 0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+    const shade = context.createLinearGradient(0, 0, 0, VIDEO_HEIGHT);
+    shade.addColorStop(0, "rgba(31,5,5,0.05)");
+    shade.addColorStop(1, "rgba(31,5,5,0.24)");
+    context.fillStyle = shade;
+    context.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+  }
+
+  function drawVideoShowcaseItem(context, image, index, progress) {
+    const enter = smoothStep(0, 0.13, progress);
+    const exit = 1 - smoothStep(0.82, 1, progress);
+    const alpha = enter * exit;
+    if (alpha <= 0) {
+      return;
+    }
+
+    const fit = Math.min(
+      600 / image.naturalWidth,
+      900 / image.naturalHeight,
+    );
+    const width = image.naturalWidth * fit;
+    const height = image.naturalHeight * fit;
+    const rotations = [-18, 14, -12, 17, -16];
+    const rotation = rotations[index % rotations.length];
+    const drop = (1 - smoothStep(0, 0.22, progress)) * 34;
+
+    context.save();
+    context.globalAlpha = alpha;
+    context.translate(360, VIDEO_HEIGHT / 2 + drop);
+    context.rotate((rotation * Math.PI) / 180);
+    context.shadowColor = "rgba(32, 7, 11, 0.32)";
+    context.shadowBlur = 22;
+    context.shadowOffsetY = 18;
+    context.drawImage(image, -width / 2, -height / 2, width, height);
+    context.restore();
+  }
+
+  function drawVideoCardLayer(
+    context,
+    ornamentProgress,
+    textProgress,
+    elapsed,
+  ) {
+    context.clearRect(0, 0, 900, 1200);
+    context.drawImage(videoCardBackground, 0, 0, 900, 1200);
+
+    if (state.theme === "sage") {
+      context.save();
+      context.globalCompositeOperation = "multiply";
+      context.fillStyle = "rgba(53, 105, 80, 0.17)";
+      context.fillRect(0, 0, 900, 1200);
+      context.restore();
+    } else if (state.theme === "berry") {
+      context.save();
+      context.globalCompositeOperation = "multiply";
+      context.fillStyle = "rgba(68, 27, 40, 0.36)";
+      context.fillRect(0, 0, 900, 1200);
+      context.fillStyle = "rgba(100, 31, 34, 0.14)";
+      context.fillRect(0, 0, 900, 1200);
+      context.restore();
+    }
+
+    const ornamentAlpha = smoothStep(0, 0.22, ornamentProgress);
+    const ornamentScale = 0.42 + smoothStep(0, 0.72, ornamentProgress) * 0.66;
+    state.elements.forEach((item, index) => {
+      const image = videoFinalAssetImages[index];
+      if (!image || !ASSET_BY_ID.get(item.assetId)) {
+        return;
+      }
+      const width = (item.size / 100) * 900;
+      const height = width * (image.naturalHeight / image.naturalWidth);
+      context.save();
+      context.globalAlpha = ornamentAlpha;
+      context.translate((item.x / 100) * 900, (item.y / 100) * 1200);
+      context.rotate((item.rotation * Math.PI) / 180);
+      context.translate(0, -(1 - ornamentProgress) * 120);
+      context.scale(ornamentScale, ornamentScale);
+      context.shadowColor = "rgba(24, 44, 35, 0.17)";
+      context.shadowBlur = 8;
+      context.shadowOffsetY = 5;
+      context.drawImage(image, -width / 2, -height / 2, width, height);
+      context.restore();
+    });
+
+    if (ornamentProgress > 0.75) {
+      context.save();
+      context.globalCompositeOperation = "screen";
+      GLINTS.forEach((glint, index) => {
+        const alpha =
+          0.32 +
+          Math.sin(elapsed * 2.5 + index * 1.7) * 0.18 +
+          (ornamentProgress - 0.75) * 0.7;
+        context.fillStyle = `rgba(255, 237, 161, ${clamp(alpha, 0, 0.82)})`;
+        context.beginPath();
+        context.arc(
+          (glint.x / 100) * 900,
+          (glint.y / 100) * 1200,
+          4.5,
+          0,
+          Math.PI * 2,
+        );
+        context.fill();
+      });
+      context.restore();
+    }
+
+    const cardText = state.text.content.trim();
+    if (!cardText || textProgress <= 0) {
+      return;
+    }
+
+    const fontSize = (state.text.size / 100) * 900;
+    const blockWidth = 900 * 0.72;
+    const textColors = {
+      berry: "#791f29",
+      forest: "#1f5942",
+      gold: "#ad711b",
+    };
+    context.save();
+    context.globalAlpha = smoothStep(0, 0.9, textProgress);
+    context.translate(
+      (state.text.x / 100) * 900,
+      (state.text.y / 100) * 1200 + (1 - textProgress) * 12,
+    );
+    context.rotate((state.text.rotation * Math.PI) / 180);
+    context.textAlign = state.text.align === "left" ? "left" : "center";
+    context.textBaseline = "middle";
+    context.fillStyle = textColors[state.text.color] || textColors.berry;
+    context.font = `650 ${fontSize}px "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Liansheng Lingguangti", "YouYuan", cursive`;
+    context.shadowColor = "rgba(255, 248, 232, 0.68)";
+    context.shadowBlur = 8;
+    context.shadowOffsetY = 1;
+    const lines = wrapText(context, cardText, blockWidth);
+    const lineHeight = fontSize * 1.5;
+    const firstLineY = -((lines.length - 1) * lineHeight) / 2;
+    const lineX = state.text.align === "left" ? -blockWidth / 2 : 0;
+    lines.forEach((line, index) => {
+      context.fillText(line, lineX, firstLineY + index * lineHeight);
+    });
+    context.restore();
+  }
+
+  function createVideoSnowflakes(count) {
+    let seed = 20261208;
+    const random = () => {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    return Array.from({ length: count }, () => ({
+      x: random(),
+      offset: random(),
+      speed: 0.025 + random() * 0.035,
+      size: 1.4 + random() * 3.8,
+      drift: 8 + random() * 28,
+      opacity: 0.34 + random() * 0.5,
+    }));
+  }
+
+  function drawVideoSnow(context, time, opacity) {
+    context.save();
+    videoSnowflakes.forEach((flake) => {
+      const y =
+        ((flake.offset + time * flake.speed) % 1.12) * VIDEO_HEIGHT -
+        VIDEO_HEIGHT * 0.08;
+      const x =
+        flake.x * VIDEO_WIDTH +
+        Math.sin(time * 0.8 + flake.offset * 9) * flake.drift;
+      context.globalAlpha = opacity * flake.opacity;
+      context.fillStyle = "#fff7dc";
+      context.shadowColor = "rgba(255, 238, 190, 0.55)";
+      context.shadowBlur = 5;
+      context.beginPath();
+      context.arc(x, y, flake.size, 0, Math.PI * 2);
+      context.fill();
+    });
+    context.restore();
+  }
+
+  function buildVideoTimeline(assetCount) {
+    const showcaseStart = 2.7;
+    const itemStep =
+      assetCount > 0 ? Math.max(0.54, Math.min(0.78, 5.6 / assetCount)) : 0;
+    const showcaseEnd = showcaseStart + Math.max(assetCount * itemStep, 0.2);
+    const cardStart = showcaseEnd + 0.25;
+    const ornamentsStart = cardStart + 0.8;
+    const textStart = ornamentsStart + 0.72;
+    return {
+      showcaseStart,
+      itemStep,
+      showcaseEnd,
+      cardStart,
+      ornamentsStart,
+      textStart,
+      duration: textStart + 2.5,
+    };
+  }
+
+  function drawVideoFrame(context, time, assets, timeline, cardLayer) {
+    context.clearRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+
+    if (time < timeline.showcaseStart) {
+      drawVideoEnvelopeFrame(context, time);
+      const transition = smoothStep(2.1, 2.7, time);
+      if (transition > 0) {
+        context.save();
+        context.globalAlpha = transition;
+        drawVideoPatternBackground(context);
+        context.restore();
+      }
+    } else if (time < timeline.cardStart) {
+      drawVideoPatternBackground(context);
+      const itemIndex = Math.floor(
+        (time - timeline.showcaseStart) / timeline.itemStep,
+      );
+      if (itemIndex >= 0 && itemIndex < assets.showcase.length) {
+        const localProgress =
+          (time - timeline.showcaseStart - itemIndex * timeline.itemStep) /
+          timeline.itemStep;
+        drawVideoShowcaseItem(
+          context,
+          assets.showcase[itemIndex],
+          itemIndex,
+          localProgress,
+        );
+      }
+    } else {
+      drawVideoPatternBackground(context);
+      const appear = smoothStep(
+        timeline.cardStart,
+        timeline.cardStart + 0.65,
+        time,
+      );
+      const ornamentProgress = smoothStep(
+        timeline.ornamentsStart,
+        timeline.ornamentsStart + 0.65,
+        time,
+      );
+      const textProgress = smoothStep(
+        timeline.textStart,
+        timeline.textStart + 0.75,
+        time,
+      );
+      drawVideoCardLayer(
+        cardLayer.context,
+        ornamentProgress,
+        textProgress,
+        time,
+      );
+
+      const cardWidth = 660;
+      const cardHeight = 880;
+      const cardX = (VIDEO_WIDTH - cardWidth) / 2;
+      const cardY = (VIDEO_HEIGHT - cardHeight) / 2;
+      context.save();
+      context.globalAlpha = appear * 0.9;
+      context.shadowColor = "rgba(24, 7, 8, 0.34)";
+      context.shadowBlur = 34;
+      context.shadowOffsetY = 20;
+      roundedRectPath(context, cardX, cardY, cardWidth, cardHeight, 34);
+      context.fillStyle = "#f8f2e8";
+      context.fill();
+      context.clip();
+      context.shadowColor = "transparent";
+      context.drawImage(cardLayer.canvas, cardX, cardY, cardWidth, cardHeight);
+      context.restore();
+      drawVideoSnow(
+        context,
+        time - timeline.cardStart,
+        smoothStep(timeline.cardStart, timeline.cardStart + 0.5, time),
+      );
+    }
+
+    const openingFade = 1 - smoothStep(0, 0.65, time);
+    if (openingFade > 0) {
+      context.fillStyle = `rgba(0,0,0,${openingFade})`;
+      context.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
+    }
+  }
+
+  function getVideoRecorderFormat() {
+    if (
+      typeof window.MediaRecorder !== "function" ||
+      typeof HTMLCanvasElement.prototype.captureStream !== "function"
+    ) {
+      return null;
+    }
+    const formats = [
+      { mime: "video/mp4;codecs=avc1.42E01E", extension: "mp4" },
+      { mime: "video/webm;codecs=vp9", extension: "webm" },
+      { mime: "video/webm;codecs=vp8", extension: "webm" },
+      { mime: "video/webm", extension: "webm" },
+    ];
+    return (
+      formats.find((format) => MediaRecorder.isTypeSupported(format.mime)) ||
+      null
+    );
+  }
+
+  async function recordAnimatedCardVideo(onProgress) {
+    if (window.location.protocol === "file:") {
+      throw new Error("file-protocol-export");
+    }
+    const format = getVideoRecorderFormat();
+    if (!format) {
+      throw new Error("video-not-supported");
+    }
+
+    await document.fonts.ready;
+    await document.fonts.load(
+      '650 40px "Liansheng Lingguangti"',
+      state.text.content,
+    );
+
+    const uniqueAssets = getUniqueSelectedAssets();
+    const showcaseImagesPromise = Promise.all(
+      uniqueAssets.map((asset) =>
+        loadImage(`./assets/elements/cutouts/${asset.id}.webp`),
+      ),
+    );
+    const finalAssetImagesPromise = Promise.all(
+      state.elements.map((item) =>
+        loadImage(ASSET_BY_ID.get(item.assetId)?.src || CARD_BACKGROUND),
+      ),
+    );
+    const [pageBackground, cardBackground, showcase, finalAssets] =
+      await Promise.all([
+        loadImage(PAGE_BACKGROUND),
+        loadImage(CARD_BACKGROUND),
+        showcaseImagesPromise,
+        finalAssetImagesPromise,
+      ]);
+    videoPageBackground = pageBackground;
+    videoCardBackground = cardBackground;
+    videoFinalAssetImages = finalAssets;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = VIDEO_WIDTH;
+    canvas.height = VIDEO_HEIGHT;
+    canvas.className = "video-recording-canvas";
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("video-canvas-unavailable");
+    }
+    const cardLayerCanvas = document.createElement("canvas");
+    cardLayerCanvas.width = 900;
+    cardLayerCanvas.height = 1200;
+    const cardLayer = {
+      canvas: cardLayerCanvas,
+      context: cardLayerCanvas.getContext("2d"),
+    };
+    if (!cardLayer.context) {
+      throw new Error("video-canvas-unavailable");
+    }
+
+    const timeline = buildVideoTimeline(uniqueAssets.length);
+    const assets = { showcase };
+    const stream = canvas.captureStream(30);
+    const chunks = [];
+    const recorder = new MediaRecorder(stream, { mimeType: format.mime });
+    document.body.append(canvas);
+    drawVideoFrame(context, 0, assets, timeline, cardLayer);
+
+    const stopped = new Promise((resolve, reject) => {
+      let frameError = null;
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      });
+      recorder.addEventListener("error", () => {
+        reject(new Error("video-recording-failed"));
+      });
+      recorder.addEventListener("stop", () => {
+        canvas.remove();
+        stream.getTracks().forEach((track) => track.stop());
+        if (frameError) {
+          reject(frameError);
+          return;
+        }
+        const blob = new Blob(chunks, { type: format.mime });
+        if (blob.size === 0) {
+          reject(new Error("video-empty"));
+          return;
+        }
+        resolve({ blob, extension: format.extension, duration: timeline.duration });
+      });
+
+      recorder.start(200);
+      const startedAt = performance.now();
+      const render = (now) => {
+        try {
+          const elapsed = (now - startedAt) / 1000;
+          const videoTime = Math.min(elapsed, timeline.duration);
+          drawVideoFrame(context, videoTime, assets, timeline, cardLayer);
+          onProgress?.(videoTime / timeline.duration);
+          if (elapsed >= timeline.duration) {
+            recorder.stop();
+          } else {
+            window.requestAnimationFrame(render);
+          }
+        } catch (error) {
+          frameError = error;
+          recorder.stop();
+        }
+      };
+      window.requestAnimationFrame(render);
+    });
+
+    return stopped;
+  }
+
+  function showVideoProgressDialog() {
+    const dialog = document.createElement("dialog");
+    dialog.className = "save-dialog video-dialog";
+    dialog.innerHTML = `
+      <div class="save-dialog__header">
+        <div>
+          <span>ANIMATED CHRISTMAS CARD</span>
+          <strong>正在生成完整动画</strong>
+        </div>
+      </div>
+      <div class="video-progress">
+        <div class="video-progress__track">
+          <span class="video-progress__bar"></span>
+        </div>
+        <p class="video-progress__status">正在准备素材…</p>
+        <small>请保持页面打开，录制完成后即可保存或分享。</small>
+      </div>
+    `;
+    document.body.append(dialog);
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    dialog.addEventListener("cancel", (event) => event.preventDefault());
+    return {
+      dialog,
+      update(progress) {
+        const percentage = Math.round(progress * 100);
+        dialog.querySelector(".video-progress__bar").style.width =
+          `${percentage}%`;
+        dialog.querySelector(".video-progress__status").textContent =
+          `正在录制动画 ${percentage}%`;
+      },
+    };
+  }
+
+  function showVideoPreview(result, dialog) {
+    const url = URL.createObjectURL(result.blob);
+    const stamp = new Date().toISOString().slice(0, 10).replaceAll("-", "");
+    const filename = `christmas-card-animation-${stamp}.${result.extension}`;
+    dialog.replaceChildren();
+
+    const header = document.createElement("div");
+    header.className = "save-dialog__header";
+    header.innerHTML = `
+      <div>
+        <span>YOUR ANIMATION IS READY</span>
+        <strong>圣诞贺卡动画</strong>
+      </div>
+      <button type="button" aria-label="关闭视频窗口">×</button>
+    `;
+    const video = document.createElement("video");
+    video.className = "video-preview";
+    video.src = url;
+    video.controls = true;
+    video.autoplay = true;
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    const actions = document.createElement("div");
+    actions.className = "video-dialog__actions";
+    const saveLink = document.createElement("a");
+    saveLink.className = "video-save-button";
+    saveLink.href = url;
+    saveLink.download = filename;
+    saveLink.textContent = "保存视频";
+    actions.append(saveLink);
+
+    if (navigator.canShare) {
+      const file = new File([result.blob], filename, { type: result.blob.type });
+      if (navigator.canShare({ files: [file] })) {
+        const shareButton = document.createElement("button");
+        shareButton.type = "button";
+        shareButton.className = "video-share-button";
+        shareButton.textContent = "分享视频";
+        shareButton.addEventListener("click", async () => {
+          try {
+            await navigator.share({ files: [file], title: "我的圣诞贺卡动画" });
+          } catch (error) {
+            if (error?.name !== "AbortError") {
+              showToast("视频分享失败，请直接保存");
+            }
+          }
+        });
+        actions.append(shareButton);
+      }
+    }
+
+    header.querySelector("button").addEventListener("click", () => dialog.close());
+    dialog.append(header, video, actions);
+    dialog.addEventListener(
+      "close",
+      () => {
+        URL.revokeObjectURL(url);
+        dialog.remove();
+      },
+      { once: true },
+    );
+  }
+
+  async function saveCardAsVideo() {
+    elements.saveVideoButton.disabled = true;
+    const progress = showVideoProgressDialog();
+    try {
+      const result = await recordAnimatedCardVideo((value) =>
+        progress.update(value),
+      );
+      showVideoPreview(result, progress.dialog);
+      showToast("动画视频已生成");
+    } catch (error) {
+      progress.dialog.close();
+      progress.dialog.remove();
+      if (error?.message === "file-protocol-export") {
+        showToast("请通过网站地址打开后再生成视频");
+      } else if (error?.message === "video-not-supported") {
+        showToast("当前浏览器不支持视频导出，请使用最新版 Chrome、Edge 或 Safari");
+      } else {
+        showToast("视频生成失败，请稍后重试");
+      }
+    } finally {
+      elements.saveVideoButton.disabled = false;
+    }
+  }
+
   function showSavePreview(dataUrl) {
     const dialog = document.createElement("dialog");
     dialog.className = "save-dialog";
@@ -1888,6 +2616,10 @@
     elements.saveCardButton.addEventListener("click", () => {
       hidePreviewActions();
       saveCardAsImage();
+    });
+    elements.saveVideoButton.addEventListener("click", () => {
+      hidePreviewActions();
+      saveCardAsVideo();
     });
     elements.shareCardButton.addEventListener("click", () => {
       hidePreviewActions();

@@ -1626,7 +1626,7 @@ textarea:focus-visible {
   max-width: 430px;
   margin: 0 auto;
   padding: 7px;
-  grid-template-columns: 1fr 1.16fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
   border: 1px solid rgba(255, 250, 239, 0.17);
   border-radius: 22px;
@@ -1656,13 +1656,13 @@ textarea:focus-visible {
   min-height: 43px;
   align-items: center;
   justify-content: center;
-  padding: 0 13px;
-  gap: 7px;
+  padding: 0 7px;
+  gap: 5px;
   color: var(--cream-100);
   border: 1px solid rgba(255, 250, 239, 0.16);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   cursor: pointer;
   backdrop-filter: blur(10px);
@@ -1992,6 +1992,86 @@ textarea:focus-visible {
   object-fit: contain;
   border-radius: 14px;
   box-shadow: 0 12px 30px rgba(30, 53, 42, 0.18);
+}
+
+.video-recording-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.video-progress {
+  padding: 22px 7px 18px;
+  text-align: center;
+}
+
+.video-progress__track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(34, 70, 55, 0.1);
+}
+
+.video-progress__bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--berry-600), var(--gold-500));
+  transition: width 180ms linear;
+}
+
+.video-progress__status {
+  margin: 13px 0 5px;
+  color: var(--forest-900);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.video-progress small {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.video-preview {
+  display: block;
+  width: 100%;
+  max-height: calc(100dvh - 170px);
+  border-radius: 14px;
+  background: #160f10;
+}
+
+.video-dialog__actions {
+  display: grid;
+  margin-top: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.video-save-button,
+.video-share-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  color: var(--cream-50);
+  border: 0;
+  border-radius: 12px;
+  background: var(--forest-900);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.video-share-button {
+  color: var(--forest-900);
+  background: rgba(35, 76, 62, 0.1);
 }
 
 @keyframes envelope-intro-timeline {
