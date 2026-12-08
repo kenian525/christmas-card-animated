@@ -1871,10 +1871,10 @@
     context.fillRect(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
 
     const stars = [
-      [76, 150, 34, -0.25],
-      [646, 224, 46, 0.16],
-      [70, 1040, 25, 0.3],
-      [640, 1112, 39, -0.18],
+      [88, 134, 56, -0.25],
+      [650, 188, 74, 0.16],
+      [74, 1100, 39, 0.3],
+      [650, 1160, 58, -0.18],
     ];
     for (const [x, y, radius, rotation] of stars) {
       drawVideoStar(
@@ -1888,10 +1888,10 @@
     }
 
     const entrance = smoothStep(0.05, 0.62, time);
-    const exit = smoothStep(2.15, 2.65, time);
+    const exit = smoothStep(2.1, 2.95, time);
     const opacity = entrance * (1 - exit);
     const rise = smoothStep(0.48, 1.85, time);
-    const envelopeY = 675 + (1 - entrance) * 32 - exit * 20;
+    const envelopeY = 700 + (1 - entrance) * 32 - exit * 24;
 
     context.save();
     context.globalAlpha = opacity;
@@ -1901,14 +1901,14 @@
 
     context.fillStyle = "#9f1026";
     context.beginPath();
-    context.moveTo(-170, -18);
-    context.lineTo(0, -158);
-    context.lineTo(170, -18);
+    context.moveTo(-276, -20);
+    context.lineTo(0, -238);
+    context.lineTo(276, -20);
     context.closePath();
     context.fill();
 
-    const letterY = -208 - rise * 112;
-    roundedRectPath(context, -130, letterY, 260, 308, 4);
+    const letterY = -290 - rise * 116;
+    roundedRectPath(context, -220, letterY, 440, 352, 5);
     context.fillStyle = "#f6eedb";
     context.shadowColor = "rgba(45, 7, 10, 0.28)";
     context.shadowBlur = 18;
@@ -1918,58 +1918,58 @@
 
     context.strokeStyle = "rgba(39, 103, 70, 0.34)";
     context.lineWidth = 1;
-    roundedRectPath(context, -112, letterY + 22, 224, 264, 2);
+    roundedRectPath(context, -195, letterY + 25, 390, 302, 2);
     context.stroke();
     context.fillStyle = "#27704c";
     context.textAlign = "center";
     context.textBaseline = "middle";
-    context.font = '700 10px Georgia, "Times New Roman", serif';
-    context.fillText("A LITTLE CHRISTMAS WISH", 0, letterY + 78);
-    context.font = 'italic 48px Georgia, "Times New Roman", serif';
-    context.fillText("Merry", 0, letterY + 137);
-    context.fillText("Christmas", 0, letterY + 184);
+    context.font = '700 14px Georgia, "Times New Roman", serif';
+    context.fillText("A LITTLE CHRISTMAS WISH", 0, letterY + 89);
+    context.font = 'italic 64px Georgia, "Times New Roman", serif';
+    context.fillText("Merry", 0, letterY + 158);
+    context.fillText("Christmas", 0, letterY + 216);
     context.fillStyle = "#a32a32";
-    context.font = '700 9px Georgia, "Times New Roman", serif';
-    context.fillText("FOR YOU", 0, letterY + 236);
+    context.font = '700 12px Georgia, "Times New Roman", serif';
+    context.fillText("FOR YOU", 0, letterY + 275);
 
-    const red = context.createLinearGradient(-170, 0, 170, 220);
+    const red = context.createLinearGradient(-276, 0, 276, 340);
     red.addColorStop(0, "#d31e35");
     red.addColorStop(0.62, "#a20d24");
     red.addColorStop(1, "#7d0b1e");
     context.fillStyle = red;
-    context.fillRect(-170, -18, 340, 218);
+    context.fillRect(-276, -20, 552, 340);
     context.beginPath();
-    context.moveTo(-170, -18);
-    context.lineTo(0, 106);
-    context.lineTo(170, -18);
-    context.lineTo(170, 200);
-    context.lineTo(-170, 200);
+    context.moveTo(-276, -20);
+    context.lineTo(0, 165);
+    context.lineTo(276, -20);
+    context.lineTo(276, 320);
+    context.lineTo(-276, 320);
     context.closePath();
     context.fill();
     context.strokeStyle = "rgba(255, 207, 199, 0.2)";
     context.lineWidth = 1;
     context.beginPath();
-    context.moveTo(-170, -18);
-    context.lineTo(0, 106);
-    context.lineTo(170, -18);
-    context.moveTo(-170, 200);
-    context.lineTo(0, 106);
-    context.lineTo(170, 200);
+    context.moveTo(-276, -20);
+    context.lineTo(0, 165);
+    context.lineTo(276, -20);
+    context.moveTo(-276, 320);
+    context.lineTo(0, 165);
+    context.lineTo(276, 320);
     context.stroke();
 
     context.fillStyle = "#761020";
     context.beginPath();
-    context.arc(0, 110, 16, 0, Math.PI * 2);
+    context.arc(0, 176, 22, 0, Math.PI * 2);
     context.fill();
     context.fillStyle = "#f0d68b";
-    context.font = "700 13px Georgia, serif";
-    context.fillText("✦", 0, 112);
+    context.font = "700 18px Georgia, serif";
+    context.fillText("✦", 0, 179);
     context.restore();
 
     context.fillStyle = `rgba(255, 244, 224, ${0.58 * opacity})`;
     context.font = "700 10px sans-serif";
     context.textAlign = "center";
-    context.fillText("OPENING YOUR CARD", 360, 1118);
+    context.fillText("OPENING YOUR CARD", 360, 1165);
   }
 
   function drawVideoPatternBackground(context) {
@@ -1982,9 +1982,24 @@
   }
 
   function drawVideoShowcaseItem(context, image, index, progress) {
-    const enter = smoothStep(0, 0.13, progress);
-    const exit = 1 - smoothStep(0.82, 1, progress);
-    const alpha = enter * exit;
+    let alpha = 1;
+    let motionRotation = 0;
+    let scale = 1;
+    let drop = 0;
+
+    if (progress < 0.16) {
+      const eased = progress / 0.16;
+      alpha = eased;
+      drop = (1 - eased) * 30;
+      motionRotation = (1 - eased) * -4;
+      scale = 0.78 + eased * 0.22;
+    } else if (progress > 0.72) {
+      const eased = (progress - 0.72) / 0.28;
+      alpha = 1 - eased;
+      drop = eased * -36;
+      motionRotation = eased * 4;
+      scale = 1 + eased * 0.04;
+    }
     if (alpha <= 0) {
       return;
     }
@@ -1996,13 +2011,13 @@
     const width = image.naturalWidth * fit;
     const height = image.naturalHeight * fit;
     const rotations = [-18, 14, -12, 17, -16];
-    const rotation = rotations[index % rotations.length];
-    const drop = (1 - smoothStep(0, 0.22, progress)) * 34;
+    const rotation = rotations[index % rotations.length] + motionRotation;
 
     context.save();
     context.globalAlpha = alpha;
     context.translate(360, VIDEO_HEIGHT / 2 + drop);
     context.rotate((rotation * Math.PI) / 180);
+    context.scale(scale, scale);
     context.shadowColor = "rgba(32, 7, 11, 0.32)";
     context.shadowBlur = 22;
     context.shadowOffsetY = 18;
@@ -2152,21 +2167,32 @@
   }
 
   function buildVideoTimeline(assetCount) {
-    const showcaseStart = 2.7;
-    const itemStep =
-      assetCount > 0 ? Math.max(0.54, Math.min(0.78, 5.6 / assetCount)) : 0;
-    const showcaseEnd = showcaseStart + Math.max(assetCount * itemStep, 0.2);
-    const cardStart = showcaseEnd + 0.25;
-    const ornamentsStart = cardStart + 0.8;
-    const textStart = ornamentsStart + 0.72;
+    const showcaseStart = 3;
+    const itemStepMs =
+      assetCount > 0
+        ? Math.max(190, Math.min(950, 7000 / Math.max(assetCount - 1, 1)))
+        : 0;
+    const itemDurationMs = Math.max(
+      300,
+      Math.min(1200, Math.round(itemStepMs * 1.25)),
+    );
+    const itemStep = itemStepMs / 1000;
+    const itemDuration = itemDurationMs / 1000;
+    const showcaseEnd =
+      showcaseStart +
+      (assetCount > 0 ? itemDuration + (assetCount - 1) * itemStep : 0);
+    const cardStart = showcaseEnd + 0.52;
+    const ornamentsStart = cardStart + 0.65;
+    const textStart = ornamentsStart + 1.1;
     return {
       showcaseStart,
       itemStep,
+      itemDuration,
       showcaseEnd,
       cardStart,
       ornamentsStart,
       textStart,
-      duration: textStart + 2.5,
+      duration: textStart + 3,
     };
   }
 
@@ -2175,7 +2201,7 @@
 
     if (time < timeline.showcaseStart) {
       drawVideoEnvelopeFrame(context, time);
-      const transition = smoothStep(2.1, 2.7, time);
+      const transition = smoothStep(2.25, 3, time);
       if (transition > 0) {
         context.save();
         context.globalAlpha = transition;
@@ -2184,20 +2210,22 @@
       }
     } else if (time < timeline.cardStart) {
       drawVideoPatternBackground(context);
-      const itemIndex = Math.floor(
-        (time - timeline.showcaseStart) / timeline.itemStep,
-      );
-      if (itemIndex >= 0 && itemIndex < assets.showcase.length) {
+      assets.showcase.forEach((image, itemIndex) => {
         const localProgress =
-          (time - timeline.showcaseStart - itemIndex * timeline.itemStep) /
-          timeline.itemStep;
+          (time -
+            timeline.showcaseStart -
+            itemIndex * timeline.itemStep) /
+          timeline.itemDuration;
+        if (localProgress < 0 || localProgress > 1) {
+          return;
+        }
         drawVideoShowcaseItem(
           context,
-          assets.showcase[itemIndex],
+          image,
           itemIndex,
           localProgress,
         );
-      }
+      });
     } else {
       drawVideoPatternBackground(context);
       const appear = smoothStep(
@@ -2207,12 +2235,12 @@
       );
       const ornamentProgress = smoothStep(
         timeline.ornamentsStart,
-        timeline.ornamentsStart + 0.65,
+        timeline.ornamentsStart + 0.72,
         time,
       );
       const textProgress = smoothStep(
         timeline.textStart,
-        timeline.textStart + 0.75,
+        timeline.textStart + 0.82,
         time,
       );
       drawVideoCardLayer(
@@ -2252,19 +2280,26 @@
     }
   }
 
-  function getVideoRecorderFormat() {
+  function getVideoRecorderFormat(hasAudio = false) {
     if (
       typeof window.MediaRecorder !== "function" ||
       typeof HTMLCanvasElement.prototype.captureStream !== "function"
     ) {
       return null;
     }
-    const formats = [
+    const videoFormats = [
       { mime: "video/mp4;codecs=avc1.42E01E", extension: "mp4" },
       { mime: "video/webm;codecs=vp9", extension: "webm" },
       { mime: "video/webm;codecs=vp8", extension: "webm" },
       { mime: "video/webm", extension: "webm" },
     ];
+    const audioFormats = [
+      { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", extension: "mp4" },
+      { mime: "video/webm;codecs=vp9,opus", extension: "webm" },
+      { mime: "video/webm;codecs=vp8,opus", extension: "webm" },
+      { mime: "video/webm", extension: "webm" },
+    ];
+    const formats = hasAudio ? audioFormats : videoFormats;
     return (
       formats.find((format) => MediaRecorder.isTypeSupported(format.mime)) ||
       null
@@ -2275,10 +2310,50 @@
     if (window.location.protocol === "file:") {
       throw new Error("file-protocol-export");
     }
-    const format = getVideoRecorderFormat();
-    if (!format) {
+    if (
+      typeof window.MediaRecorder !== "function" ||
+      typeof HTMLCanvasElement.prototype.captureStream !== "function"
+    ) {
       throw new Error("video-not-supported");
     }
+
+    const exportAudio = new Audio(BACKGROUND_MUSIC_SRC);
+    exportAudio.loop = true;
+    exportAudio.preload = "auto";
+    exportAudio.volume = 0;
+    let exportAudioContext = null;
+    let exportAudioDestination = null;
+    try {
+      const AudioContextClass =
+        window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        exportAudioContext = new AudioContextClass();
+        exportAudioDestination =
+          exportAudioContext.createMediaStreamDestination();
+        const source =
+          exportAudioContext.createMediaElementSource(exportAudio);
+        source.connect(exportAudioDestination);
+        source.connect(exportAudioContext.destination);
+        exportAudioContext.resume?.();
+      }
+    } catch {
+      exportAudioContext?.close?.();
+      exportAudioContext = null;
+      exportAudioDestination = null;
+    }
+    const audioPlayback = exportAudio
+      .play()
+      .then(() => true)
+      .catch(() => false);
+    const stopExportAudio = () => {
+      exportAudio.pause();
+      try {
+        exportAudio.currentTime = 0;
+      } catch {
+        // Ignore browsers that cannot seek before metadata is ready.
+      }
+      exportAudioContext?.close?.();
+    };
 
     await document.fonts.ready;
     await document.fonts.load(
@@ -2330,8 +2405,56 @@
     const timeline = buildVideoTimeline(uniqueAssets.length);
     const assets = { showcase };
     const stream = canvas.captureStream(30);
+    let hasAudio = false;
+    try {
+      const audioStarted = await audioPlayback;
+      if (audioStarted) {
+        if (exportAudioContext?.state === "suspended") {
+          await exportAudioContext.resume();
+        }
+        try {
+          exportAudio.currentTime = 0;
+        } catch {
+          // Some browsers expose currentTime only after buffering starts.
+        }
+        exportAudio.volume = 0.46;
+      }
+      if (
+        audioStarted &&
+        exportAudioDestination &&
+        exportAudioContext?.state !== "closed"
+      ) {
+        const audioTrack = exportAudioDestination.stream.getAudioTracks()[0];
+        if (audioTrack) {
+          stream.addTrack(audioTrack);
+          hasAudio = true;
+        }
+      }
+    } catch {
+      hasAudio = false;
+    }
+
+    let format = getVideoRecorderFormat(hasAudio);
+    if (!format) {
+      stopExportAudio();
+      throw new Error("video-not-supported");
+    }
     const chunks = [];
-    const recorder = new MediaRecorder(stream, { mimeType: format.mime });
+    let recorder;
+    try {
+      recorder = new MediaRecorder(stream, { mimeType: format.mime });
+    } catch {
+      stream.getAudioTracks().forEach((track) => {
+        track.stop();
+        stream.removeTrack(track);
+      });
+      format = getVideoRecorderFormat(false);
+      if (!format) {
+        stopExportAudio();
+        throw new Error("video-not-supported");
+      }
+      recorder = new MediaRecorder(stream, { mimeType: format.mime });
+    }
     document.body.append(canvas);
     drawVideoFrame(context, 0, assets, timeline, cardLayer);
 
@@ -2357,7 +2480,12 @@
           reject(new Error("video-empty"));
           return;
         }
-        resolve({ blob, extension: format.extension, duration: timeline.duration });
+        resolve({
+          blob,
+          extension: format.extension,
+          duration: timeline.duration,
+          hasAudio,
+        });
       });
 
       recorder.start(200);
@@ -2381,7 +2509,7 @@
       window.requestAnimationFrame(render);
     });
 
-    return stopped;
+    return stopped.finally(stopExportAudio);
   }
 
   function showVideoProgressDialog() {
@@ -2399,7 +2527,7 @@
           <span class="video-progress__bar"></span>
         </div>
         <p class="video-progress__status">正在准备素材…</p>
-        <small>请保持页面打开，录制完成后即可保存或分享。</small>
+        <small>视频将包含背景音乐，请保持页面打开。</small>
       </div>
     `;
     document.body.append(dialog);
@@ -2438,6 +2566,7 @@
     `;
     const video = document.createElement("video");
     video.className = "video-preview";
+    video.dataset.hasAudio = String(result.hasAudio);
     video.src = url;
     video.controls = true;
     video.autoplay = true;
@@ -2446,6 +2575,11 @@
     video.playsInline = true;
     const actions = document.createElement("div");
     actions.className = "video-dialog__actions";
+    const audioNote = document.createElement("p");
+    audioNote.className = "video-dialog__note";
+    audioNote.textContent = result.hasAudio
+      ? "已包含背景音乐"
+      : "当前浏览器未能写入音轨";
     const saveLink = document.createElement("a");
     saveLink.className = "video-save-button";
     saveLink.href = url;
@@ -2474,7 +2608,7 @@
     }
 
     header.querySelector("button").addEventListener("click", () => dialog.close());
-    dialog.append(header, video, actions);
+    dialog.append(header, video, audioNote, actions);
     dialog.addEventListener(
       "close",
       () => {
@@ -2487,6 +2621,7 @@
 
   async function saveCardAsVideo() {
     elements.saveVideoButton.disabled = true;
+    musicBox.pause();
     const progress = showVideoProgressDialog();
     try {
       const result = await recordAnimatedCardVideo((value) =>

@@ -2053,6 +2053,13 @@ textarea:focus-visible {
   gap: 7px;
 }
 
+.video-dialog__note {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 9px;
+  text-align: center;
+}
+
 .video-save-button,
 .video-share-button {
   display: inline-flex;
